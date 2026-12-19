@@ -201,6 +201,7 @@ class EnvelopeGetStatus(str, Enum):
     PENDING = "PENDING"
     COMPLETED = "COMPLETED"
     REJECTED = "REJECTED"
+    CANCELLED = "CANCELLED"
 
 
 class EnvelopeGetSource(str, Enum):
@@ -218,11 +219,13 @@ class EnvelopeGetVisibility(str, Enum):
 class EnvelopeGetTemplateType(str, Enum):
     PUBLIC = "PUBLIC"
     PRIVATE = "PRIVATE"
+    ORGANISATION = "ORGANISATION"
 
 
 class EnvelopeGetGlobalAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class EnvelopeGetGlobalActionAuth(str, Enum):
@@ -273,6 +276,8 @@ class EnvelopeGetEmailSettingsTypedDict(TypedDict):
     document_completed: NotRequired[bool]
     document_deleted: NotRequired[bool]
     owner_document_completed: NotRequired[bool]
+    owner_recipient_expired: NotRequired[bool]
+    owner_document_created: NotRequired[bool]
 
 
 class EnvelopeGetEmailSettings(BaseModel):
@@ -304,6 +309,14 @@ class EnvelopeGetEmailSettings(BaseModel):
         Optional[bool], pydantic.Field(alias="ownerDocumentCompleted")
     ] = True
 
+    owner_recipient_expired: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerRecipientExpired")
+    ] = True
+
+    owner_document_created: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerDocumentCreated")
+    ] = True
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
@@ -315,6 +328,8 @@ class EnvelopeGetEmailSettings(BaseModel):
                 "documentCompleted",
                 "documentDeleted",
                 "ownerDocumentCompleted",
+                "ownerRecipientExpired",
+                "ownerDocumentCreated",
             ]
         )
         serialized = handler(self)
@@ -329,6 +344,47 @@ class EnvelopeGetEmailSettings(BaseModel):
                     m[k] = val
 
         return m
+
+
+class EnvelopeGetEnvelopeExpirationPeriod2TypedDict(TypedDict):
+    disabled: bool
+
+
+class EnvelopeGetEnvelopeExpirationPeriod2(BaseModel):
+    disabled: bool
+
+
+class EnvelopeGetUnit(str, Enum):
+    DAY = "day"
+    WEEK = "week"
+    MONTH = "month"
+    YEAR = "year"
+
+
+class EnvelopeGetEnvelopeExpirationPeriod1TypedDict(TypedDict):
+    unit: EnvelopeGetUnit
+    amount: int
+
+
+class EnvelopeGetEnvelopeExpirationPeriod1(BaseModel):
+    unit: EnvelopeGetUnit
+
+    amount: int
+
+
+EnvelopeGetEnvelopeExpirationPeriodUnionTypedDict = TypeAliasType(
+    "EnvelopeGetEnvelopeExpirationPeriodUnionTypedDict",
+    Union[
+        EnvelopeGetEnvelopeExpirationPeriod2TypedDict,
+        EnvelopeGetEnvelopeExpirationPeriod1TypedDict,
+    ],
+)
+
+
+EnvelopeGetEnvelopeExpirationPeriodUnion = TypeAliasType(
+    "EnvelopeGetEnvelopeExpirationPeriodUnion",
+    Union[EnvelopeGetEnvelopeExpirationPeriod2, EnvelopeGetEnvelopeExpirationPeriod1],
+)
 
 
 class EnvelopeGetDocumentMetaTypedDict(TypedDict):
@@ -348,6 +404,9 @@ class EnvelopeGetDocumentMetaTypedDict(TypedDict):
     email_settings: Nullable[EnvelopeGetEmailSettingsTypedDict]
     email_id: Nullable[str]
     email_reply_to: Nullable[str]
+    envelope_expiration_period: Nullable[
+        EnvelopeGetEnvelopeExpirationPeriodUnionTypedDict
+    ]
 
 
 class EnvelopeGetDocumentMeta(BaseModel):
@@ -397,6 +456,11 @@ class EnvelopeGetDocumentMeta(BaseModel):
 
     email_reply_to: Annotated[Nullable[str], pydantic.Field(alias="emailReplyTo")]
 
+    envelope_expiration_period: Annotated[
+        Nullable[EnvelopeGetEnvelopeExpirationPeriodUnion],
+        pydantic.Field(alias="envelopeExpirationPeriod"),
+    ]
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         serialized = handler(self)
@@ -439,6 +503,7 @@ class EnvelopeGetSendStatus(str, Enum):
 class EnvelopeGetAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class EnvelopeGetActionAuth(str, Enum):
@@ -476,6 +541,8 @@ class EnvelopeGetRecipientTypedDict(TypedDict):
     token: str
     document_deleted_at: Nullable[str]
     expired: Nullable[str]
+    expires_at: Nullable[str]
+    expiration_notified_at: Nullable[str]
     signed_at: Nullable[str]
     auth_options: Nullable[EnvelopeGetRecipientAuthOptionsTypedDict]
     signing_order: Nullable[float]
@@ -508,6 +575,12 @@ class EnvelopeGetRecipient(BaseModel):
     ]
 
     expired: Nullable[str]
+
+    expires_at: Annotated[Nullable[str], pydantic.Field(alias="expiresAt")]
+
+    expiration_notified_at: Annotated[
+        Nullable[str], pydantic.Field(alias="expirationNotifiedAt")
+    ]
 
     signed_at: Annotated[Nullable[str], pydantic.Field(alias="signedAt")]
 
@@ -548,6 +621,13 @@ class EnvelopeGetFieldType(str, Enum):
     DROPDOWN = "DROPDOWN"
 
 
+class EnvelopeGetOverflow10(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class EnvelopeGetTypeDropdown(str, Enum):
     DROPDOWN = "dropdown"
 
@@ -567,6 +647,7 @@ class EnvelopeGetFieldMetaDropdownTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeGetOverflow10]
     values: NotRequired[List[EnvelopeGetValue3TypedDict]]
     default_value: NotRequired[str]
 
@@ -584,6 +665,8 @@ class EnvelopeGetFieldMetaDropdown(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeGetOverflow10] = None
+
     values: Optional[List[EnvelopeGetValue3]] = None
 
     default_value: Annotated[Optional[str], pydantic.Field(alias="defaultValue")] = None
@@ -597,6 +680,7 @@ class EnvelopeGetFieldMetaDropdown(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "values",
                 "defaultValue",
             ]
@@ -613,6 +697,13 @@ class EnvelopeGetFieldMetaDropdown(BaseModel):
                     m[k] = val
 
         return m
+
+
+class EnvelopeGetOverflow9(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeGetTypeCheckbox(str, Enum):
@@ -645,6 +736,8 @@ class EnvelopeGetFieldMetaCheckboxTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeGetOverflow9]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[EnvelopeGetValue2TypedDict]]
     validation_rule: NotRequired[str]
     validation_length: NotRequired[float]
@@ -663,6 +756,12 @@ class EnvelopeGetFieldMetaCheckbox(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[EnvelopeGetOverflow9] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
 
     values: Optional[List[EnvelopeGetValue2]] = None
 
@@ -685,24 +784,42 @@ class EnvelopeGetFieldMetaCheckbox(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "validationRule",
                 "validationLength",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class EnvelopeGetOverflow8(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeGetTypeRadio(str, Enum):
@@ -735,6 +852,8 @@ class EnvelopeGetFieldMetaRadioTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeGetOverflow8]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[EnvelopeGetValue1TypedDict]]
     direction: NotRequired[EnvelopeGetDirection1]
 
@@ -752,6 +871,12 @@ class EnvelopeGetFieldMetaRadio(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeGetOverflow8] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
+
     values: Optional[List[EnvelopeGetValue1]] = None
 
     direction: Optional[EnvelopeGetDirection1] = EnvelopeGetDirection1.VERTICAL
@@ -765,22 +890,40 @@ class EnvelopeGetFieldMetaRadio(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class EnvelopeGetOverflow7(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeGetTypeNumber(str, Enum):
@@ -806,6 +949,7 @@ class EnvelopeGetFieldMetaNumberTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeGetOverflow7]
     number_format: NotRequired[Nullable[str]]
     value: NotRequired[str]
     min_value: NotRequired[Nullable[float]]
@@ -828,6 +972,8 @@ class EnvelopeGetFieldMetaNumber(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[EnvelopeGetOverflow7] = None
 
     number_format: Annotated[
         OptionalNullable[str], pydantic.Field(alias="numberFormat")
@@ -869,6 +1015,7 @@ class EnvelopeGetFieldMetaNumber(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "numberFormat",
                 "value",
                 "minValue",
@@ -911,7 +1058,14 @@ class EnvelopeGetFieldMetaNumber(BaseModel):
         return m
 
 
-class EnvelopeGetTypeText(str, Enum):
+class EnvelopeGetOverflow6(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
+class EnvelopeGetFieldMetaTypeText(str, Enum):
     TEXT = "text"
 
 
@@ -928,12 +1082,13 @@ class EnvelopeGetVerticalAlign1(str, Enum):
 
 
 class EnvelopeGetFieldMetaTextTypedDict(TypedDict):
-    type: EnvelopeGetTypeText
+    type: EnvelopeGetFieldMetaTypeText
     label: NotRequired[str]
     placeholder: NotRequired[str]
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeGetOverflow6]
     text: NotRequired[str]
     character_limit: NotRequired[float]
     text_align: NotRequired[EnvelopeGetTextAlign5]
@@ -943,7 +1098,7 @@ class EnvelopeGetFieldMetaTextTypedDict(TypedDict):
 
 
 class EnvelopeGetFieldMetaText(BaseModel):
-    type: EnvelopeGetTypeText
+    type: EnvelopeGetFieldMetaTypeText
 
     label: Optional[str] = None
 
@@ -954,6 +1109,8 @@ class EnvelopeGetFieldMetaText(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[EnvelopeGetOverflow6] = None
 
     text: Optional[str] = None
 
@@ -987,6 +1144,7 @@ class EnvelopeGetFieldMetaText(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "text",
                 "characterLimit",
                 "textAlign",
@@ -1018,6 +1176,13 @@ class EnvelopeGetFieldMetaText(BaseModel):
         return m
 
 
+class EnvelopeGetOverflow5(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class EnvelopeGetTypeDate(str, Enum):
     DATE = "date"
 
@@ -1035,6 +1200,7 @@ class EnvelopeGetFieldMetaDateTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeGetOverflow5]
     text_align: NotRequired[EnvelopeGetTextAlign4]
 
 
@@ -1051,6 +1217,8 @@ class EnvelopeGetFieldMetaDate(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeGetOverflow5] = EnvelopeGetOverflow5.AUTO
+
     text_align: Annotated[
         Optional[EnvelopeGetTextAlign4], pydantic.Field(alias="textAlign")
     ] = None
@@ -1058,7 +1226,15 @@ class EnvelopeGetFieldMetaDate(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1072,6 +1248,13 @@ class EnvelopeGetFieldMetaDate(BaseModel):
                     m[k] = val
 
         return m
+
+
+class EnvelopeGetOverflow4(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeGetTypeEmail(str, Enum):
@@ -1091,6 +1274,7 @@ class EnvelopeGetFieldMetaEmailTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeGetOverflow4]
     text_align: NotRequired[EnvelopeGetTextAlign3]
 
 
@@ -1107,6 +1291,8 @@ class EnvelopeGetFieldMetaEmail(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeGetOverflow4] = EnvelopeGetOverflow4.AUTO
+
     text_align: Annotated[
         Optional[EnvelopeGetTextAlign3], pydantic.Field(alias="textAlign")
     ] = None
@@ -1114,7 +1300,15 @@ class EnvelopeGetFieldMetaEmail(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1128,6 +1322,13 @@ class EnvelopeGetFieldMetaEmail(BaseModel):
                     m[k] = val
 
         return m
+
+
+class EnvelopeGetOverflow3(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeGetTypeName(str, Enum):
@@ -1147,6 +1348,7 @@ class EnvelopeGetFieldMetaNameTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeGetOverflow3]
     text_align: NotRequired[EnvelopeGetTextAlign2]
 
 
@@ -1163,6 +1365,8 @@ class EnvelopeGetFieldMetaName(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeGetOverflow3] = None
+
     text_align: Annotated[
         Optional[EnvelopeGetTextAlign2], pydantic.Field(alias="textAlign")
     ] = None
@@ -1170,7 +1374,15 @@ class EnvelopeGetFieldMetaName(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1186,6 +1398,13 @@ class EnvelopeGetFieldMetaName(BaseModel):
         return m
 
 
+class EnvelopeGetOverflow2(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class EnvelopeGetTypeInitials(str, Enum):
     INITIALS = "initials"
 
@@ -1196,6 +1415,11 @@ class EnvelopeGetTextAlign1(str, Enum):
     RIGHT = "right"
 
 
+class EnvelopeGetFontFamily(str, Enum):
+    SANS_SERIF = "sans-serif"
+    HANDWRITING = "handwriting"
+
+
 class EnvelopeGetFieldMetaInitialsTypedDict(TypedDict):
     type: EnvelopeGetTypeInitials
     label: NotRequired[str]
@@ -1203,7 +1427,9 @@ class EnvelopeGetFieldMetaInitialsTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeGetOverflow2]
     text_align: NotRequired[EnvelopeGetTextAlign1]
+    font_family: NotRequired[EnvelopeGetFontFamily]
 
 
 class EnvelopeGetFieldMetaInitials(BaseModel):
@@ -1219,14 +1445,29 @@ class EnvelopeGetFieldMetaInitials(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeGetOverflow2] = None
+
     text_align: Annotated[
         Optional[EnvelopeGetTextAlign1], pydantic.Field(alias="textAlign")
+    ] = None
+
+    font_family: Annotated[
+        Optional[EnvelopeGetFontFamily], pydantic.Field(alias="fontFamily")
     ] = None
 
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+                "fontFamily",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1242,6 +1483,13 @@ class EnvelopeGetFieldMetaInitials(BaseModel):
         return m
 
 
+class EnvelopeGetOverflow1(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class EnvelopeGetTypeSignature(str, Enum):
     SIGNATURE = "signature"
 
@@ -1253,6 +1501,7 @@ class EnvelopeGetFieldMetaSignatureTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeGetOverflow1]
 
 
 class EnvelopeGetFieldMetaSignature(BaseModel):
@@ -1268,10 +1517,12 @@ class EnvelopeGetFieldMetaSignature(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeGetOverflow1] = EnvelopeGetOverflow1.AUTO
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize"]
+            ["label", "placeholder", "required", "readOnly", "fontSize", "overflow"]
         )
         serialized = handler(self)
         m = {}
@@ -1291,12 +1542,12 @@ EnvelopeGetFieldMetaUnionTypedDict = TypeAliasType(
     "EnvelopeGetFieldMetaUnionTypedDict",
     Union[
         EnvelopeGetFieldMetaSignatureTypedDict,
-        EnvelopeGetFieldMetaInitialsTypedDict,
         EnvelopeGetFieldMetaNameTypedDict,
         EnvelopeGetFieldMetaEmailTypedDict,
         EnvelopeGetFieldMetaDateTypedDict,
-        EnvelopeGetFieldMetaRadioTypedDict,
+        EnvelopeGetFieldMetaInitialsTypedDict,
         EnvelopeGetFieldMetaDropdownTypedDict,
+        EnvelopeGetFieldMetaRadioTypedDict,
         EnvelopeGetFieldMetaCheckboxTypedDict,
         EnvelopeGetFieldMetaTextTypedDict,
         EnvelopeGetFieldMetaNumberTypedDict,
@@ -1336,6 +1587,8 @@ class EnvelopeGetFieldTypedDict(TypedDict):
     custom_text: str
     inserted: bool
     field_meta: Nullable[EnvelopeGetFieldMetaUnionTypedDict]
+    group_id: Nullable[str]
+    external_id: Nullable[str]
 
 
 class EnvelopeGetField(BaseModel):
@@ -1369,6 +1622,439 @@ class EnvelopeGetField(BaseModel):
         Nullable[EnvelopeGetFieldMetaUnion], pydantic.Field(alias="fieldMeta")
     ]
 
+    group_id: Annotated[Nullable[str], pydantic.Field(alias="groupId")]
+
+    external_id: Annotated[Nullable[str], pydantic.Field(alias="externalId")]
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+
+            if val != UNSET_SENTINEL:
+                m[k] = val
+
+        return m
+
+
+class EnvelopeGetTypeImage(str, Enum):
+    IMAGE = "image"
+
+
+class EnvelopeGetContentMetaImageTypedDict(TypedDict):
+    page: int
+    position_x: float
+    position_y: float
+    width: float
+    height: float
+    type: EnvelopeGetTypeImage
+    z_index: NotRequired[int]
+    rotation: NotRequired[float]
+
+
+class EnvelopeGetContentMetaImage(BaseModel):
+    page: int
+
+    position_x: Annotated[float, pydantic.Field(alias="positionX")]
+
+    position_y: Annotated[float, pydantic.Field(alias="positionY")]
+
+    width: float
+
+    height: float
+
+    type: EnvelopeGetTypeImage
+
+    z_index: Annotated[Optional[int], pydantic.Field(alias="zIndex")] = 0
+
+    rotation: Optional[float] = 0
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["zIndex", "rotation"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+
+            if val != UNSET_SENTINEL:
+                if val is not None or k not in optional_fields:
+                    m[k] = val
+
+        return m
+
+
+class EnvelopeGetTypeHighlight(str, Enum):
+    HIGHLIGHT = "highlight"
+
+
+class EnvelopeGetContentMetaHighlightTypedDict(TypedDict):
+    page: int
+    position_x: float
+    position_y: float
+    width: float
+    height: float
+    type: EnvelopeGetTypeHighlight
+    z_index: NotRequired[int]
+    color: NotRequired[str]
+    fill_opacity: NotRequired[float]
+
+
+class EnvelopeGetContentMetaHighlight(BaseModel):
+    page: int
+
+    position_x: Annotated[float, pydantic.Field(alias="positionX")]
+
+    position_y: Annotated[float, pydantic.Field(alias="positionY")]
+
+    width: float
+
+    height: float
+
+    type: EnvelopeGetTypeHighlight
+
+    z_index: Annotated[Optional[int], pydantic.Field(alias="zIndex")] = 0
+
+    color: Optional[str] = "#ffe600"
+
+    fill_opacity: Annotated[Optional[float], pydantic.Field(alias="fillOpacity")] = 0.4
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["zIndex", "color", "fillOpacity"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+
+            if val != UNSET_SENTINEL:
+                if val is not None or k not in optional_fields:
+                    m[k] = val
+
+        return m
+
+
+class EnvelopeGetTypeShape(str, Enum):
+    SHAPE = "shape"
+
+
+class EnvelopeGetShape(str, Enum):
+    RECTANGLE = "rectangle"
+
+
+class EnvelopeGetStrokeStyle2(str, Enum):
+    SOLID = "solid"
+    DASHED = "dashed"
+    DOTTED = "dotted"
+
+
+class EnvelopeGetContentMetaRectangleTypedDict(TypedDict):
+    page: int
+    position_x: float
+    position_y: float
+    width: float
+    height: float
+    type: EnvelopeGetTypeShape
+    shape: EnvelopeGetShape
+    z_index: NotRequired[int]
+    rotation: NotRequired[float]
+    stroke_width: NotRequired[float]
+    stroke_color: NotRequired[str]
+    stroke_style: NotRequired[EnvelopeGetStrokeStyle2]
+    fill_color: NotRequired[Nullable[str]]
+    fill_opacity: NotRequired[float]
+
+
+class EnvelopeGetContentMetaRectangle(BaseModel):
+    page: int
+
+    position_x: Annotated[float, pydantic.Field(alias="positionX")]
+
+    position_y: Annotated[float, pydantic.Field(alias="positionY")]
+
+    width: float
+
+    height: float
+
+    type: EnvelopeGetTypeShape
+
+    shape: EnvelopeGetShape
+
+    z_index: Annotated[Optional[int], pydantic.Field(alias="zIndex")] = 0
+
+    rotation: Optional[float] = 0
+
+    stroke_width: Annotated[Optional[float], pydantic.Field(alias="strokeWidth")] = 1
+
+    stroke_color: Annotated[Optional[str], pydantic.Field(alias="strokeColor")] = (
+        "#000000"
+    )
+
+    stroke_style: Annotated[
+        Optional[EnvelopeGetStrokeStyle2], pydantic.Field(alias="strokeStyle")
+    ] = EnvelopeGetStrokeStyle2.SOLID
+
+    fill_color: Annotated[OptionalNullable[str], pydantic.Field(alias="fillColor")] = (
+        None
+    )
+
+    fill_opacity: Annotated[Optional[float], pydantic.Field(alias="fillOpacity")] = 1
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(
+            [
+                "zIndex",
+                "rotation",
+                "strokeWidth",
+                "strokeColor",
+                "strokeStyle",
+                "fillColor",
+                "fillOpacity",
+            ]
+        )
+        nullable_fields = set(["fillColor"])
+        null_default_fields = set(["fillColor"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (
+                    self.__pydantic_fields_set__.intersection({n})
+                    or k in null_default_fields
+                )  # pylint: disable=no-member
+            )
+
+            if val != UNSET_SENTINEL:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
+                    m[k] = val
+
+        return m
+
+
+class EnvelopeGetTypeLine(str, Enum):
+    LINE = "line"
+
+
+class EnvelopeGetStrokeStyle1(str, Enum):
+    SOLID = "solid"
+    DASHED = "dashed"
+    DOTTED = "dotted"
+
+
+class EnvelopeGetContentMetaLineTypedDict(TypedDict):
+    page: int
+    type: EnvelopeGetTypeLine
+    x1: float
+    y1: float
+    x2: float
+    y2: float
+    z_index: NotRequired[int]
+    stroke_width: NotRequired[float]
+    stroke_color: NotRequired[str]
+    stroke_style: NotRequired[EnvelopeGetStrokeStyle1]
+
+
+class EnvelopeGetContentMetaLine(BaseModel):
+    page: int
+
+    type: EnvelopeGetTypeLine
+
+    x1: float
+
+    y1: float
+
+    x2: float
+
+    y2: float
+
+    z_index: Annotated[Optional[int], pydantic.Field(alias="zIndex")] = 0
+
+    stroke_width: Annotated[Optional[float], pydantic.Field(alias="strokeWidth")] = 1
+
+    stroke_color: Annotated[Optional[str], pydantic.Field(alias="strokeColor")] = (
+        "#000000"
+    )
+
+    stroke_style: Annotated[
+        Optional[EnvelopeGetStrokeStyle1], pydantic.Field(alias="strokeStyle")
+    ] = EnvelopeGetStrokeStyle1.SOLID
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["zIndex", "strokeWidth", "strokeColor", "strokeStyle"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+
+            if val != UNSET_SENTINEL:
+                if val is not None or k not in optional_fields:
+                    m[k] = val
+
+        return m
+
+
+class EnvelopeGetContentMetaTypeText(str, Enum):
+    TEXT = "text"
+
+
+class EnvelopeGetContentMetaTextAlign(str, Enum):
+    LEFT = "left"
+    CENTER = "center"
+    RIGHT = "right"
+
+
+class EnvelopeGetContentMetaVerticalAlign(str, Enum):
+    TOP = "top"
+    MIDDLE = "middle"
+    BOTTOM = "bottom"
+
+
+class EnvelopeGetContentMetaTextTypedDict(TypedDict):
+    page: int
+    position_x: float
+    position_y: float
+    width: float
+    height: float
+    type: EnvelopeGetContentMetaTypeText
+    z_index: NotRequired[int]
+    text: NotRequired[str]
+    text_align: NotRequired[EnvelopeGetContentMetaTextAlign]
+    vertical_align: NotRequired[EnvelopeGetContentMetaVerticalAlign]
+    line_height: NotRequired[float]
+    letter_spacing: NotRequired[float]
+    font_size: NotRequired[float]
+    color: NotRequired[str]
+
+
+class EnvelopeGetContentMetaText(BaseModel):
+    page: int
+
+    position_x: Annotated[float, pydantic.Field(alias="positionX")]
+
+    position_y: Annotated[float, pydantic.Field(alias="positionY")]
+
+    width: float
+
+    height: float
+
+    type: EnvelopeGetContentMetaTypeText
+
+    z_index: Annotated[Optional[int], pydantic.Field(alias="zIndex")] = 0
+
+    text: Optional[str] = ""
+
+    text_align: Annotated[
+        Optional[EnvelopeGetContentMetaTextAlign], pydantic.Field(alias="textAlign")
+    ] = EnvelopeGetContentMetaTextAlign.LEFT
+
+    vertical_align: Annotated[
+        Optional[EnvelopeGetContentMetaVerticalAlign],
+        pydantic.Field(alias="verticalAlign"),
+    ] = EnvelopeGetContentMetaVerticalAlign.MIDDLE
+
+    line_height: Annotated[Optional[float], pydantic.Field(alias="lineHeight")] = 1
+
+    letter_spacing: Annotated[
+        Optional[float], pydantic.Field(alias="letterSpacing")
+    ] = 0
+
+    font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 10
+
+    color: Optional[str] = "#000000"
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(
+            [
+                "zIndex",
+                "text",
+                "textAlign",
+                "verticalAlign",
+                "lineHeight",
+                "letterSpacing",
+                "fontSize",
+                "color",
+            ]
+        )
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+
+            if val != UNSET_SENTINEL:
+                if val is not None or k not in optional_fields:
+                    m[k] = val
+
+        return m
+
+
+EnvelopeGetContentMetaUnionTypedDict = TypeAliasType(
+    "EnvelopeGetContentMetaUnionTypedDict",
+    Union[
+        EnvelopeGetContentMetaImageTypedDict,
+        EnvelopeGetContentMetaHighlightTypedDict,
+        EnvelopeGetContentMetaLineTypedDict,
+        EnvelopeGetContentMetaTextTypedDict,
+        EnvelopeGetContentMetaRectangleTypedDict,
+    ],
+)
+
+
+EnvelopeGetContentMetaUnion = Annotated[
+    Union[
+        Annotated[EnvelopeGetContentMetaText, Tag("text")],
+        Annotated[EnvelopeGetContentMetaLine, Tag("line")],
+        Annotated[EnvelopeGetContentMetaRectangle, Tag("shape")],
+        Annotated[EnvelopeGetContentMetaHighlight, Tag("highlight")],
+        Annotated[EnvelopeGetContentMetaImage, Tag("image")],
+    ],
+    Discriminator(lambda m: get_discriminator(m, "type", "type")),
+]
+
+
+class EnvelopeGetContentTypedDict(TypedDict):
+    id: str
+    envelope_id: str
+    envelope_item_id: str
+    content_meta: EnvelopeGetContentMetaUnionTypedDict
+    data_content_id: Nullable[str]
+
+
+class EnvelopeGetContent(BaseModel):
+    id: str
+
+    envelope_id: Annotated[str, pydantic.Field(alias="envelopeId")]
+
+    envelope_item_id: Annotated[str, pydantic.Field(alias="envelopeItemId")]
+
+    content_meta: Annotated[
+        EnvelopeGetContentMetaUnion, pydantic.Field(alias="contentMeta")
+    ]
+
+    data_content_id: Annotated[Nullable[str], pydantic.Field(alias="dataContentId")]
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         serialized = handler(self)
@@ -1386,6 +2072,7 @@ class EnvelopeGetField(BaseModel):
 
 class EnvelopeGetEnvelopeItemTypedDict(TypedDict):
     envelope_id: str
+    document_data_id: str
     id: str
     title: str
     order: float
@@ -1393,6 +2080,8 @@ class EnvelopeGetEnvelopeItemTypedDict(TypedDict):
 
 class EnvelopeGetEnvelopeItem(BaseModel):
     envelope_id: Annotated[str, pydantic.Field(alias="envelopeId")]
+
+    document_data_id: Annotated[str, pydantic.Field(alias="documentDataId")]
 
     id: str
 
@@ -1473,6 +2162,7 @@ class EnvelopeGetResponseTypedDict(TypedDict):
     document_meta: EnvelopeGetDocumentMetaTypedDict
     recipients: List[EnvelopeGetRecipientTypedDict]
     fields: List[EnvelopeGetFieldTypedDict]
+    contents: List[EnvelopeGetContentTypedDict]
     envelope_items: List[EnvelopeGetEnvelopeItemTypedDict]
     direct_link: Nullable[EnvelopeGetDirectLinkTypedDict]
     team: EnvelopeGetTeamTypedDict
@@ -1539,6 +2229,8 @@ class EnvelopeGetResponse(BaseModel):
     recipients: List[EnvelopeGetRecipient]
 
     fields: List[EnvelopeGetField]
+
+    contents: List[EnvelopeGetContent]
 
     envelope_items: Annotated[
         List[EnvelopeGetEnvelopeItem], pydantic.Field(alias="envelopeItems")

@@ -34,6 +34,7 @@ class EnvelopeCreateVisibility(str, Enum):
 class EnvelopeCreateGlobalAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class EnvelopeCreateGlobalActionAuth(str, Enum):
@@ -78,6 +79,7 @@ class EnvelopeCreateRole(str, Enum):
 class EnvelopeCreateAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class EnvelopeCreateActionAuth(str, Enum):
@@ -90,6 +92,13 @@ class EnvelopeCreateActionAuth(str, Enum):
 
 class EnvelopeCreateTypeDropdown1(str, Enum):
     DROPDOWN = "DROPDOWN"
+
+
+class EnvelopeCreateOverflowDropdown(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeCreateTypeDropdown2(str, Enum):
@@ -111,6 +120,7 @@ class EnvelopeCreateFieldMetaDropdownTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeCreateOverflowDropdown]
     values: NotRequired[List[EnvelopeCreateValueDropdownTypedDict]]
     default_value: NotRequired[str]
 
@@ -128,6 +138,8 @@ class EnvelopeCreateFieldMetaDropdown(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeCreateOverflowDropdown] = None
+
     values: Optional[List[EnvelopeCreateValueDropdown]] = None
 
     default_value: Annotated[Optional[str], pydantic.Field(alias="defaultValue")] = None
@@ -141,6 +153,7 @@ class EnvelopeCreateFieldMetaDropdown(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "values",
                 "defaultValue",
             ]
@@ -160,12 +173,12 @@ class EnvelopeCreateFieldMetaDropdown(BaseModel):
 
 
 EnvelopeCreateIdentifier11TypedDict = TypeAliasType(
-    "EnvelopeCreateIdentifier11TypedDict", Union[str, float]
+    "EnvelopeCreateIdentifier11TypedDict", Union[str, int]
 )
 
 
 EnvelopeCreateIdentifier11 = TypeAliasType(
-    "EnvelopeCreateIdentifier11", Union[str, float]
+    "EnvelopeCreateIdentifier11", Union[str, int]
 )
 
 
@@ -178,6 +191,8 @@ class EnvelopeCreateFieldDropdownTypedDict(TypedDict):
     height: float
     field_meta: NotRequired[EnvelopeCreateFieldMetaDropdownTypedDict]
     identifier: NotRequired[EnvelopeCreateIdentifier11TypedDict]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
 
 
 class EnvelopeCreateFieldDropdown(BaseModel):
@@ -199,18 +214,33 @@ class EnvelopeCreateFieldDropdown(BaseModel):
 
     identifier: Optional[EnvelopeCreateIdentifier11] = None
 
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
-        optional_fields = set(["fieldMeta", "identifier"])
+        optional_fields = set(["fieldMeta", "identifier", "groupId", "externalId"])
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -218,6 +248,13 @@ class EnvelopeCreateFieldDropdown(BaseModel):
 
 class EnvelopeCreateTypeCheckbox1(str, Enum):
     CHECKBOX = "CHECKBOX"
+
+
+class EnvelopeCreateOverflowCheckbox(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeCreateTypeCheckbox2(str, Enum):
@@ -250,6 +287,8 @@ class EnvelopeCreateFieldMetaCheckboxTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeCreateOverflowCheckbox]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[EnvelopeCreateValueCheckboxTypedDict]]
     validation_rule: NotRequired[str]
     validation_length: NotRequired[float]
@@ -268,6 +307,12 @@ class EnvelopeCreateFieldMetaCheckbox(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[EnvelopeCreateOverflowCheckbox] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
 
     values: Optional[List[EnvelopeCreateValueCheckbox]] = None
 
@@ -292,33 +337,44 @@ class EnvelopeCreateFieldMetaCheckbox(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "validationRule",
                 "validationLength",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
 
 
 EnvelopeCreateIdentifier10TypedDict = TypeAliasType(
-    "EnvelopeCreateIdentifier10TypedDict", Union[str, float]
+    "EnvelopeCreateIdentifier10TypedDict", Union[str, int]
 )
 
 
 EnvelopeCreateIdentifier10 = TypeAliasType(
-    "EnvelopeCreateIdentifier10", Union[str, float]
+    "EnvelopeCreateIdentifier10", Union[str, int]
 )
 
 
@@ -331,6 +387,8 @@ class EnvelopeCreateFieldCheckboxTypedDict(TypedDict):
     height: float
     field_meta: NotRequired[EnvelopeCreateFieldMetaCheckboxTypedDict]
     identifier: NotRequired[EnvelopeCreateIdentifier10TypedDict]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
 
 
 class EnvelopeCreateFieldCheckbox(BaseModel):
@@ -352,18 +410,33 @@ class EnvelopeCreateFieldCheckbox(BaseModel):
 
     identifier: Optional[EnvelopeCreateIdentifier10] = None
 
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
-        optional_fields = set(["fieldMeta", "identifier"])
+        optional_fields = set(["fieldMeta", "identifier", "groupId", "externalId"])
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -371,6 +444,13 @@ class EnvelopeCreateFieldCheckbox(BaseModel):
 
 class EnvelopeCreateTypeRadio1(str, Enum):
     RADIO = "RADIO"
+
+
+class EnvelopeCreateOverflowRadio(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeCreateTypeRadio2(str, Enum):
@@ -403,6 +483,8 @@ class EnvelopeCreateFieldMetaRadioTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeCreateOverflowRadio]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[EnvelopeCreateValueRadioTypedDict]]
     direction: NotRequired[EnvelopeCreateDirectionRadio]
 
@@ -420,6 +502,12 @@ class EnvelopeCreateFieldMetaRadio(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeCreateOverflowRadio] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
+
     values: Optional[List[EnvelopeCreateValueRadio]] = None
 
     direction: Optional[EnvelopeCreateDirectionRadio] = (
@@ -435,32 +523,41 @@ class EnvelopeCreateFieldMetaRadio(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
 
 
 EnvelopeCreateIdentifier9TypedDict = TypeAliasType(
-    "EnvelopeCreateIdentifier9TypedDict", Union[str, float]
+    "EnvelopeCreateIdentifier9TypedDict", Union[str, int]
 )
 
 
-EnvelopeCreateIdentifier9 = TypeAliasType(
-    "EnvelopeCreateIdentifier9", Union[str, float]
-)
+EnvelopeCreateIdentifier9 = TypeAliasType("EnvelopeCreateIdentifier9", Union[str, int])
 
 
 class EnvelopeCreateFieldRadioTypedDict(TypedDict):
@@ -472,6 +569,8 @@ class EnvelopeCreateFieldRadioTypedDict(TypedDict):
     height: float
     field_meta: NotRequired[EnvelopeCreateFieldMetaRadioTypedDict]
     identifier: NotRequired[EnvelopeCreateIdentifier9TypedDict]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
 
 
 class EnvelopeCreateFieldRadio(BaseModel):
@@ -493,18 +592,33 @@ class EnvelopeCreateFieldRadio(BaseModel):
 
     identifier: Optional[EnvelopeCreateIdentifier9] = None
 
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
-        optional_fields = set(["fieldMeta", "identifier"])
+        optional_fields = set(["fieldMeta", "identifier", "groupId", "externalId"])
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -512,6 +626,13 @@ class EnvelopeCreateFieldRadio(BaseModel):
 
 class EnvelopeCreateTypeNumber1(str, Enum):
     NUMBER = "NUMBER"
+
+
+class EnvelopeCreateOverflowNumber(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeCreateTypeNumber2(str, Enum):
@@ -537,6 +658,7 @@ class EnvelopeCreateFieldMetaNumberTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeCreateOverflowNumber]
     number_format: NotRequired[Nullable[str]]
     value: NotRequired[str]
     min_value: NotRequired[Nullable[float]]
@@ -559,6 +681,8 @@ class EnvelopeCreateFieldMetaNumber(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[EnvelopeCreateOverflowNumber] = None
 
     number_format: Annotated[
         OptionalNullable[str], pydantic.Field(alias="numberFormat")
@@ -600,6 +724,7 @@ class EnvelopeCreateFieldMetaNumber(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "numberFormat",
                 "value",
                 "minValue",
@@ -643,13 +768,11 @@ class EnvelopeCreateFieldMetaNumber(BaseModel):
 
 
 EnvelopeCreateIdentifier8TypedDict = TypeAliasType(
-    "EnvelopeCreateIdentifier8TypedDict", Union[str, float]
+    "EnvelopeCreateIdentifier8TypedDict", Union[str, int]
 )
 
 
-EnvelopeCreateIdentifier8 = TypeAliasType(
-    "EnvelopeCreateIdentifier8", Union[str, float]
-)
+EnvelopeCreateIdentifier8 = TypeAliasType("EnvelopeCreateIdentifier8", Union[str, int])
 
 
 class EnvelopeCreateFieldNumberTypedDict(TypedDict):
@@ -661,6 +784,8 @@ class EnvelopeCreateFieldNumberTypedDict(TypedDict):
     height: float
     field_meta: NotRequired[EnvelopeCreateFieldMetaNumberTypedDict]
     identifier: NotRequired[EnvelopeCreateIdentifier8TypedDict]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
 
 
 class EnvelopeCreateFieldNumber(BaseModel):
@@ -682,18 +807,33 @@ class EnvelopeCreateFieldNumber(BaseModel):
 
     identifier: Optional[EnvelopeCreateIdentifier8] = None
 
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
-        optional_fields = set(["fieldMeta", "identifier"])
+        optional_fields = set(["fieldMeta", "identifier", "groupId", "externalId"])
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -701,6 +841,13 @@ class EnvelopeCreateFieldNumber(BaseModel):
 
 class EnvelopeCreateTypeText1(str, Enum):
     TEXT = "TEXT"
+
+
+class EnvelopeCreateOverflowText(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeCreateTypeText2(str, Enum):
@@ -726,6 +873,7 @@ class EnvelopeCreateFieldMetaTextTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeCreateOverflowText]
     text: NotRequired[str]
     character_limit: NotRequired[float]
     text_align: NotRequired[EnvelopeCreateTextAlignText]
@@ -746,6 +894,8 @@ class EnvelopeCreateFieldMetaText(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[EnvelopeCreateOverflowText] = None
 
     text: Optional[str] = None
 
@@ -779,6 +929,7 @@ class EnvelopeCreateFieldMetaText(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "text",
                 "characterLimit",
                 "textAlign",
@@ -811,13 +962,11 @@ class EnvelopeCreateFieldMetaText(BaseModel):
 
 
 EnvelopeCreateIdentifier7TypedDict = TypeAliasType(
-    "EnvelopeCreateIdentifier7TypedDict", Union[str, float]
+    "EnvelopeCreateIdentifier7TypedDict", Union[str, int]
 )
 
 
-EnvelopeCreateIdentifier7 = TypeAliasType(
-    "EnvelopeCreateIdentifier7", Union[str, float]
-)
+EnvelopeCreateIdentifier7 = TypeAliasType("EnvelopeCreateIdentifier7", Union[str, int])
 
 
 class EnvelopeCreateFieldTextTypedDict(TypedDict):
@@ -829,6 +978,8 @@ class EnvelopeCreateFieldTextTypedDict(TypedDict):
     height: float
     field_meta: NotRequired[EnvelopeCreateFieldMetaTextTypedDict]
     identifier: NotRequired[EnvelopeCreateIdentifier7TypedDict]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
 
 
 class EnvelopeCreateFieldText(BaseModel):
@@ -850,18 +1001,33 @@ class EnvelopeCreateFieldText(BaseModel):
 
     identifier: Optional[EnvelopeCreateIdentifier7] = None
 
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
-        optional_fields = set(["fieldMeta", "identifier"])
+        optional_fields = set(["fieldMeta", "identifier", "groupId", "externalId"])
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -869,6 +1035,13 @@ class EnvelopeCreateFieldText(BaseModel):
 
 class EnvelopeCreateTypeDate1(str, Enum):
     DATE = "DATE"
+
+
+class EnvelopeCreateOverflowDate(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeCreateTypeDate2(str, Enum):
@@ -888,6 +1061,7 @@ class EnvelopeCreateFieldMetaDateTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeCreateOverflowDate]
     text_align: NotRequired[EnvelopeCreateTextAlignDate]
 
 
@@ -904,6 +1078,8 @@ class EnvelopeCreateFieldMetaDate(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeCreateOverflowDate] = EnvelopeCreateOverflowDate.AUTO
+
     text_align: Annotated[
         Optional[EnvelopeCreateTextAlignDate], pydantic.Field(alias="textAlign")
     ] = None
@@ -911,7 +1087,15 @@ class EnvelopeCreateFieldMetaDate(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -928,13 +1112,11 @@ class EnvelopeCreateFieldMetaDate(BaseModel):
 
 
 EnvelopeCreateIdentifier6TypedDict = TypeAliasType(
-    "EnvelopeCreateIdentifier6TypedDict", Union[str, float]
+    "EnvelopeCreateIdentifier6TypedDict", Union[str, int]
 )
 
 
-EnvelopeCreateIdentifier6 = TypeAliasType(
-    "EnvelopeCreateIdentifier6", Union[str, float]
-)
+EnvelopeCreateIdentifier6 = TypeAliasType("EnvelopeCreateIdentifier6", Union[str, int])
 
 
 class EnvelopeCreateFieldDateTypedDict(TypedDict):
@@ -946,6 +1128,8 @@ class EnvelopeCreateFieldDateTypedDict(TypedDict):
     height: float
     field_meta: NotRequired[EnvelopeCreateFieldMetaDateTypedDict]
     identifier: NotRequired[EnvelopeCreateIdentifier6TypedDict]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
 
 
 class EnvelopeCreateFieldDate(BaseModel):
@@ -967,18 +1151,33 @@ class EnvelopeCreateFieldDate(BaseModel):
 
     identifier: Optional[EnvelopeCreateIdentifier6] = None
 
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
-        optional_fields = set(["fieldMeta", "identifier"])
+        optional_fields = set(["fieldMeta", "identifier", "groupId", "externalId"])
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -986,6 +1185,13 @@ class EnvelopeCreateFieldDate(BaseModel):
 
 class EnvelopeCreateTypeEmail1(str, Enum):
     EMAIL = "EMAIL"
+
+
+class EnvelopeCreateOverflowEmail(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeCreateTypeEmail2(str, Enum):
@@ -1005,6 +1211,7 @@ class EnvelopeCreateFieldMetaEmailTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeCreateOverflowEmail]
     text_align: NotRequired[EnvelopeCreateTextAlignEmail]
 
 
@@ -1021,6 +1228,8 @@ class EnvelopeCreateFieldMetaEmail(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeCreateOverflowEmail] = EnvelopeCreateOverflowEmail.AUTO
+
     text_align: Annotated[
         Optional[EnvelopeCreateTextAlignEmail], pydantic.Field(alias="textAlign")
     ] = None
@@ -1028,7 +1237,15 @@ class EnvelopeCreateFieldMetaEmail(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1045,13 +1262,11 @@ class EnvelopeCreateFieldMetaEmail(BaseModel):
 
 
 EnvelopeCreateIdentifier5TypedDict = TypeAliasType(
-    "EnvelopeCreateIdentifier5TypedDict", Union[str, float]
+    "EnvelopeCreateIdentifier5TypedDict", Union[str, int]
 )
 
 
-EnvelopeCreateIdentifier5 = TypeAliasType(
-    "EnvelopeCreateIdentifier5", Union[str, float]
-)
+EnvelopeCreateIdentifier5 = TypeAliasType("EnvelopeCreateIdentifier5", Union[str, int])
 
 
 class EnvelopeCreateFieldEmailTypedDict(TypedDict):
@@ -1063,6 +1278,8 @@ class EnvelopeCreateFieldEmailTypedDict(TypedDict):
     height: float
     field_meta: NotRequired[EnvelopeCreateFieldMetaEmailTypedDict]
     identifier: NotRequired[EnvelopeCreateIdentifier5TypedDict]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
 
 
 class EnvelopeCreateFieldEmail(BaseModel):
@@ -1084,18 +1301,33 @@ class EnvelopeCreateFieldEmail(BaseModel):
 
     identifier: Optional[EnvelopeCreateIdentifier5] = None
 
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
-        optional_fields = set(["fieldMeta", "identifier"])
+        optional_fields = set(["fieldMeta", "identifier", "groupId", "externalId"])
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -1103,6 +1335,13 @@ class EnvelopeCreateFieldEmail(BaseModel):
 
 class EnvelopeCreateTypeName1(str, Enum):
     NAME = "NAME"
+
+
+class EnvelopeCreateOverflowName(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeCreateTypeName2(str, Enum):
@@ -1122,6 +1361,7 @@ class EnvelopeCreateFieldMetaNameTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeCreateOverflowName]
     text_align: NotRequired[EnvelopeCreateTextAlignName]
 
 
@@ -1138,6 +1378,8 @@ class EnvelopeCreateFieldMetaName(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeCreateOverflowName] = None
+
     text_align: Annotated[
         Optional[EnvelopeCreateTextAlignName], pydantic.Field(alias="textAlign")
     ] = None
@@ -1145,7 +1387,15 @@ class EnvelopeCreateFieldMetaName(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1162,13 +1412,11 @@ class EnvelopeCreateFieldMetaName(BaseModel):
 
 
 EnvelopeCreateIdentifier4TypedDict = TypeAliasType(
-    "EnvelopeCreateIdentifier4TypedDict", Union[str, float]
+    "EnvelopeCreateIdentifier4TypedDict", Union[str, int]
 )
 
 
-EnvelopeCreateIdentifier4 = TypeAliasType(
-    "EnvelopeCreateIdentifier4", Union[str, float]
-)
+EnvelopeCreateIdentifier4 = TypeAliasType("EnvelopeCreateIdentifier4", Union[str, int])
 
 
 class EnvelopeCreateFieldNameTypedDict(TypedDict):
@@ -1180,6 +1428,8 @@ class EnvelopeCreateFieldNameTypedDict(TypedDict):
     height: float
     field_meta: NotRequired[EnvelopeCreateFieldMetaNameTypedDict]
     identifier: NotRequired[EnvelopeCreateIdentifier4TypedDict]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
 
 
 class EnvelopeCreateFieldName(BaseModel):
@@ -1201,18 +1451,33 @@ class EnvelopeCreateFieldName(BaseModel):
 
     identifier: Optional[EnvelopeCreateIdentifier4] = None
 
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
-        optional_fields = set(["fieldMeta", "identifier"])
+        optional_fields = set(["fieldMeta", "identifier", "groupId", "externalId"])
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -1220,6 +1485,13 @@ class EnvelopeCreateFieldName(BaseModel):
 
 class EnvelopeCreateTypeInitials1(str, Enum):
     INITIALS = "INITIALS"
+
+
+class EnvelopeCreateOverflowInitials(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeCreateTypeInitials2(str, Enum):
@@ -1232,6 +1504,11 @@ class EnvelopeCreateTextAlignInitials(str, Enum):
     RIGHT = "right"
 
 
+class EnvelopeCreateFontFamily(str, Enum):
+    SANS_SERIF = "sans-serif"
+    HANDWRITING = "handwriting"
+
+
 class EnvelopeCreateFieldMetaInitialsTypedDict(TypedDict):
     type: EnvelopeCreateTypeInitials2
     label: NotRequired[str]
@@ -1239,7 +1516,9 @@ class EnvelopeCreateFieldMetaInitialsTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeCreateOverflowInitials]
     text_align: NotRequired[EnvelopeCreateTextAlignInitials]
+    font_family: NotRequired[EnvelopeCreateFontFamily]
 
 
 class EnvelopeCreateFieldMetaInitials(BaseModel):
@@ -1255,14 +1534,29 @@ class EnvelopeCreateFieldMetaInitials(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeCreateOverflowInitials] = None
+
     text_align: Annotated[
         Optional[EnvelopeCreateTextAlignInitials], pydantic.Field(alias="textAlign")
+    ] = None
+
+    font_family: Annotated[
+        Optional[EnvelopeCreateFontFamily], pydantic.Field(alias="fontFamily")
     ] = None
 
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+                "fontFamily",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1279,13 +1573,11 @@ class EnvelopeCreateFieldMetaInitials(BaseModel):
 
 
 EnvelopeCreateIdentifier3TypedDict = TypeAliasType(
-    "EnvelopeCreateIdentifier3TypedDict", Union[str, float]
+    "EnvelopeCreateIdentifier3TypedDict", Union[str, int]
 )
 
 
-EnvelopeCreateIdentifier3 = TypeAliasType(
-    "EnvelopeCreateIdentifier3", Union[str, float]
-)
+EnvelopeCreateIdentifier3 = TypeAliasType("EnvelopeCreateIdentifier3", Union[str, int])
 
 
 class EnvelopeCreateFieldInitialsTypedDict(TypedDict):
@@ -1297,6 +1589,8 @@ class EnvelopeCreateFieldInitialsTypedDict(TypedDict):
     height: float
     field_meta: NotRequired[EnvelopeCreateFieldMetaInitialsTypedDict]
     identifier: NotRequired[EnvelopeCreateIdentifier3TypedDict]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
 
 
 class EnvelopeCreateFieldInitials(BaseModel):
@@ -1318,18 +1612,33 @@ class EnvelopeCreateFieldInitials(BaseModel):
 
     identifier: Optional[EnvelopeCreateIdentifier3] = None
 
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
-        optional_fields = set(["fieldMeta", "identifier"])
+        optional_fields = set(["fieldMeta", "identifier", "groupId", "externalId"])
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -1340,13 +1649,11 @@ class EnvelopeCreateTypeFreeSignature(str, Enum):
 
 
 EnvelopeCreateIdentifier2TypedDict = TypeAliasType(
-    "EnvelopeCreateIdentifier2TypedDict", Union[str, float]
+    "EnvelopeCreateIdentifier2TypedDict", Union[str, int]
 )
 
 
-EnvelopeCreateIdentifier2 = TypeAliasType(
-    "EnvelopeCreateIdentifier2", Union[str, float]
-)
+EnvelopeCreateIdentifier2 = TypeAliasType("EnvelopeCreateIdentifier2", Union[str, int])
 
 
 class EnvelopeCreateFieldFreeSignatureTypedDict(TypedDict):
@@ -1357,6 +1664,8 @@ class EnvelopeCreateFieldFreeSignatureTypedDict(TypedDict):
     width: float
     height: float
     identifier: NotRequired[EnvelopeCreateIdentifier2TypedDict]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
 
 
 class EnvelopeCreateFieldFreeSignature(BaseModel):
@@ -1374,18 +1683,33 @@ class EnvelopeCreateFieldFreeSignature(BaseModel):
 
     identifier: Optional[EnvelopeCreateIdentifier2] = None
 
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
-        optional_fields = set(["identifier"])
+        optional_fields = set(["identifier", "groupId", "externalId"])
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -1393,6 +1717,13 @@ class EnvelopeCreateFieldFreeSignature(BaseModel):
 
 class EnvelopeCreateTypeSignature1(str, Enum):
     SIGNATURE = "SIGNATURE"
+
+
+class EnvelopeCreateOverflowSignature(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeCreateTypeSignature2(str, Enum):
@@ -1406,6 +1737,7 @@ class EnvelopeCreateFieldMetaSignatureTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeCreateOverflowSignature]
 
 
 class EnvelopeCreateFieldMetaSignature(BaseModel):
@@ -1421,10 +1753,14 @@ class EnvelopeCreateFieldMetaSignature(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeCreateOverflowSignature] = (
+        EnvelopeCreateOverflowSignature.AUTO
+    )
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize"]
+            ["label", "placeholder", "required", "readOnly", "fontSize", "overflow"]
         )
         serialized = handler(self)
         m = {}
@@ -1441,13 +1777,11 @@ class EnvelopeCreateFieldMetaSignature(BaseModel):
 
 
 EnvelopeCreateIdentifier1TypedDict = TypeAliasType(
-    "EnvelopeCreateIdentifier1TypedDict", Union[str, float]
+    "EnvelopeCreateIdentifier1TypedDict", Union[str, int]
 )
 
 
-EnvelopeCreateIdentifier1 = TypeAliasType(
-    "EnvelopeCreateIdentifier1", Union[str, float]
-)
+EnvelopeCreateIdentifier1 = TypeAliasType("EnvelopeCreateIdentifier1", Union[str, int])
 
 
 class EnvelopeCreateFieldSignatureTypedDict(TypedDict):
@@ -1459,6 +1793,8 @@ class EnvelopeCreateFieldSignatureTypedDict(TypedDict):
     height: float
     field_meta: NotRequired[EnvelopeCreateFieldMetaSignatureTypedDict]
     identifier: NotRequired[EnvelopeCreateIdentifier1TypedDict]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
 
 
 class EnvelopeCreateFieldSignature(BaseModel):
@@ -1480,18 +1816,33 @@ class EnvelopeCreateFieldSignature(BaseModel):
 
     identifier: Optional[EnvelopeCreateIdentifier1] = None
 
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
-        optional_fields = set(["fieldMeta", "identifier"])
+        optional_fields = set(["fieldMeta", "identifier", "groupId", "externalId"])
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -1537,7 +1888,7 @@ class EnvelopeCreateRecipientTypedDict(TypedDict):
     email: EnvelopeCreateEmailUnionTypedDict
     name: str
     role: EnvelopeCreateRole
-    signing_order: NotRequired[float]
+    signing_order: NotRequired[int]
     access_auth: NotRequired[List[EnvelopeCreateAccessAuth]]
     action_auth: NotRequired[List[EnvelopeCreateActionAuth]]
     fields: NotRequired[List[EnvelopeCreateFieldUnionTypedDict]]
@@ -1550,9 +1901,7 @@ class EnvelopeCreateRecipient(BaseModel):
 
     role: EnvelopeCreateRole
 
-    signing_order: Annotated[Optional[float], pydantic.Field(alias="signingOrder")] = (
-        None
-    )
+    signing_order: Annotated[Optional[int], pydantic.Field(alias="signingOrder")] = None
 
     access_auth: Annotated[
         Optional[List[EnvelopeCreateAccessAuth]], pydantic.Field(alias="accessAuth")
@@ -1585,12 +1934,15 @@ class EnvelopeCreateDateFormat(str, Enum):
     YYYY_M_MDD_HH_MM_A = "yyyy-MM-dd hh:mm a"
     YYYY_M_MDD = "yyyy-MM-dd"
     DD_MM_SLASH_YYYY = "dd/MM/yyyy"
+    DD_MM_DASH_YYYY = "dd-MM-yyyy"
     MM_DD_SLASH_YYYY = "MM/dd/yyyy"
     YY_M_MDD = "yy-MM-dd"
     MMMM_DD_COMMA_YYYY = "MMMM dd, yyyy"
     EEEE_MMMM_DD_COMMA_YYYY = "EEEE, MMMM dd, yyyy"
     DD_MM_SLASH_YYYY_HH_MM_A = "dd/MM/yyyy hh:mm a"
     DD_MM_SLASH_YYYY_H_HMM = "dd/MM/yyyy HH:mm"
+    DD_MM_DASH_YYYY_HH_MM_A = "dd-MM-yyyy hh:mm a"
+    DD_MM_DASH_YYYY_H_HMM = "dd-MM-yyyy HH:mm"
     MM_DD_SLASH_YYYY_HH_MM_A = "MM/dd/yyyy hh:mm a"
     MM_DD_SLASH_YYYY_H_HMM = "MM/dd/yyyy HH:mm"
     DD_DOT_MM_DOT_YYYY = "dd.MM.yyyy"
@@ -1638,6 +1990,8 @@ class EnvelopeCreateEmailSettingsTypedDict(TypedDict):
     document_completed: NotRequired[bool]
     document_deleted: NotRequired[bool]
     owner_document_completed: NotRequired[bool]
+    owner_recipient_expired: NotRequired[bool]
+    owner_document_created: NotRequired[bool]
 
 
 class EnvelopeCreateEmailSettings(BaseModel):
@@ -1669,6 +2023,14 @@ class EnvelopeCreateEmailSettings(BaseModel):
         Optional[bool], pydantic.Field(alias="ownerDocumentCompleted")
     ] = True
 
+    owner_recipient_expired: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerRecipientExpired")
+    ] = True
+
+    owner_document_created: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerDocumentCreated")
+    ] = True
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
@@ -1680,6 +2042,8 @@ class EnvelopeCreateEmailSettings(BaseModel):
                 "documentCompleted",
                 "documentDeleted",
                 "ownerDocumentCompleted",
+                "ownerRecipientExpired",
+                "ownerDocumentCreated",
             ]
         )
         serialized = handler(self)
@@ -1694,6 +2058,138 @@ class EnvelopeCreateEmailSettings(BaseModel):
                     m[k] = val
 
         return m
+
+
+class EnvelopeCreateEnvelopeExpirationPeriod2TypedDict(TypedDict):
+    disabled: bool
+
+
+class EnvelopeCreateEnvelopeExpirationPeriod2(BaseModel):
+    disabled: bool
+
+
+class EnvelopeCreateEnvelopeExpirationPeriodUnit(str, Enum):
+    DAY = "day"
+    WEEK = "week"
+    MONTH = "month"
+    YEAR = "year"
+
+
+class EnvelopeCreateEnvelopeExpirationPeriod1TypedDict(TypedDict):
+    unit: EnvelopeCreateEnvelopeExpirationPeriodUnit
+    amount: int
+
+
+class EnvelopeCreateEnvelopeExpirationPeriod1(BaseModel):
+    unit: EnvelopeCreateEnvelopeExpirationPeriodUnit
+
+    amount: int
+
+
+class EnvelopeCreateSendAfter2TypedDict(TypedDict):
+    disabled: bool
+
+
+class EnvelopeCreateSendAfter2(BaseModel):
+    disabled: bool
+
+
+class EnvelopeCreateSendAfter1TypedDict(TypedDict):
+    unit: EnvelopeCreateSendAfterUnit
+    amount: int
+
+
+class EnvelopeCreateSendAfter1(BaseModel):
+    unit: EnvelopeCreateSendAfterUnit
+
+    amount: int
+
+
+class EnvelopeCreateRepeatEvery2TypedDict(TypedDict):
+    disabled: bool
+
+
+class EnvelopeCreateRepeatEvery2(BaseModel):
+    disabled: bool
+
+
+EnvelopeCreateEnvelopeExpirationPeriodUnionTypedDict = TypeAliasType(
+    "EnvelopeCreateEnvelopeExpirationPeriodUnionTypedDict",
+    Union[
+        EnvelopeCreateEnvelopeExpirationPeriod2TypedDict,
+        EnvelopeCreateEnvelopeExpirationPeriod1TypedDict,
+    ],
+)
+
+
+EnvelopeCreateEnvelopeExpirationPeriodUnion = TypeAliasType(
+    "EnvelopeCreateEnvelopeExpirationPeriodUnion",
+    Union[
+        EnvelopeCreateEnvelopeExpirationPeriod2, EnvelopeCreateEnvelopeExpirationPeriod1
+    ],
+)
+
+
+class EnvelopeCreateSendAfterUnit(str, Enum):
+    DAY = "day"
+    WEEK = "week"
+    MONTH = "month"
+
+
+EnvelopeCreateSendAfterUnionTypedDict = TypeAliasType(
+    "EnvelopeCreateSendAfterUnionTypedDict",
+    Union[EnvelopeCreateSendAfter2TypedDict, EnvelopeCreateSendAfter1TypedDict],
+)
+
+
+EnvelopeCreateSendAfterUnion = TypeAliasType(
+    "EnvelopeCreateSendAfterUnion",
+    Union[EnvelopeCreateSendAfter2, EnvelopeCreateSendAfter1],
+)
+
+
+class EnvelopeCreateRepeatEveryUnit(str, Enum):
+    DAY = "day"
+    WEEK = "week"
+    MONTH = "month"
+
+
+class EnvelopeCreateRepeatEvery1TypedDict(TypedDict):
+    unit: EnvelopeCreateRepeatEveryUnit
+    amount: int
+
+
+class EnvelopeCreateRepeatEvery1(BaseModel):
+    unit: EnvelopeCreateRepeatEveryUnit
+
+    amount: int
+
+
+EnvelopeCreateRepeatEveryUnionTypedDict = TypeAliasType(
+    "EnvelopeCreateRepeatEveryUnionTypedDict",
+    Union[EnvelopeCreateRepeatEvery2TypedDict, EnvelopeCreateRepeatEvery1TypedDict],
+)
+
+
+EnvelopeCreateRepeatEveryUnion = TypeAliasType(
+    "EnvelopeCreateRepeatEveryUnion",
+    Union[EnvelopeCreateRepeatEvery2, EnvelopeCreateRepeatEvery1],
+)
+
+
+class EnvelopeCreateReminderSettingsTypedDict(TypedDict):
+    send_after: EnvelopeCreateSendAfterUnionTypedDict
+    repeat_every: EnvelopeCreateRepeatEveryUnionTypedDict
+
+
+class EnvelopeCreateReminderSettings(BaseModel):
+    send_after: Annotated[
+        EnvelopeCreateSendAfterUnion, pydantic.Field(alias="sendAfter")
+    ]
+
+    repeat_every: Annotated[
+        EnvelopeCreateRepeatEveryUnion, pydantic.Field(alias="repeatEvery")
+    ]
 
 
 class EnvelopeCreateMetaTypedDict(TypedDict):
@@ -1712,6 +2208,10 @@ class EnvelopeCreateMetaTypedDict(TypedDict):
     email_id: NotRequired[Nullable[str]]
     email_reply_to: NotRequired[Nullable[str]]
     email_settings: NotRequired[Nullable[EnvelopeCreateEmailSettingsTypedDict]]
+    envelope_expiration_period: NotRequired[
+        Nullable[EnvelopeCreateEnvelopeExpirationPeriodUnionTypedDict]
+    ]
+    reminder_settings: NotRequired[Nullable[EnvelopeCreateReminderSettingsTypedDict]]
 
 
 class EnvelopeCreateMeta(BaseModel):
@@ -1765,6 +2265,16 @@ class EnvelopeCreateMeta(BaseModel):
         pydantic.Field(alias="emailSettings"),
     ] = UNSET
 
+    envelope_expiration_period: Annotated[
+        OptionalNullable[EnvelopeCreateEnvelopeExpirationPeriodUnion],
+        pydantic.Field(alias="envelopeExpirationPeriod"),
+    ] = UNSET
+
+    reminder_settings: Annotated[
+        OptionalNullable[EnvelopeCreateReminderSettings],
+        pydantic.Field(alias="reminderSettings"),
+    ] = UNSET
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
@@ -1784,9 +2294,19 @@ class EnvelopeCreateMeta(BaseModel):
                 "emailId",
                 "emailReplyTo",
                 "emailSettings",
+                "envelopeExpirationPeriod",
+                "reminderSettings",
             ]
         )
-        nullable_fields = set(["emailId", "emailReplyTo", "emailSettings"])
+        nullable_fields = set(
+            [
+                "emailId",
+                "emailReplyTo",
+                "emailSettings",
+                "envelopeExpirationPeriod",
+                "reminderSettings",
+            ]
+        )
         serialized = handler(self)
         m = {}
 

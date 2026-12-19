@@ -37,6 +37,9 @@ class Documents(BaseSDK):
             self.sdk_configuration, parent_ref=self.parent_ref
         )
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def get(
         self,
         *,
@@ -48,7 +51,7 @@ class Documents(BaseSDK):
     ) -> models.DocumentGetResponse:
         r"""Get document
 
-        Returns a document given an ID
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Returns a document given an ID
 
         :param document_id:
         :param retries: Override the default retry configuration for this method
@@ -147,6 +150,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def get_async(
         self,
         *,
@@ -158,7 +164,7 @@ class Documents(BaseSDK):
     ) -> models.DocumentGetResponse:
         r"""Get document
 
-        Returns a document given an ID
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Returns a document given an ID
 
         :param document_id:
         :param retries: Override the default retry configuration for this method
@@ -257,6 +263,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def find(
         self,
         *,
@@ -266,6 +275,9 @@ class Documents(BaseSDK):
         template_id: Optional[float] = None,
         source: Optional[models.DocumentFindQueryParamSource] = None,
         status: Optional[models.DocumentFindQueryParamStatus] = None,
+        has_expired_recipients: Optional[
+            models.DocumentFindHasExpiredRecipients
+        ] = None,
         folder_id: Optional[str] = None,
         order_by_column: Optional[models.DocumentFindOrderByColumn] = None,
         order_by_direction: Optional[
@@ -278,7 +290,7 @@ class Documents(BaseSDK):
     ) -> models.DocumentFindResponse:
         r"""Find documents
 
-        Find documents based on a search criteria
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Find documents based on a search criteria
 
         :param query: The search query.
         :param page: The pagination page number, starts at 1.
@@ -286,7 +298,8 @@ class Documents(BaseSDK):
         :param template_id: Filter documents by the template ID used to create it.
         :param source: Filter documents by how it was created.
         :param status: Filter documents by the current status
-        :param folder_id: Filter documents by folder ID
+        :param has_expired_recipients: Filter for documents that have at least one recipient whose signing link has expired.
+        :param folder_id: Filter documents by folder ID. When omitted, only root-level documents (not in any folder) are returned.
         :param order_by_column:
         :param order_by_direction:
         :param retries: Override the default retry configuration for this method
@@ -311,6 +324,7 @@ class Documents(BaseSDK):
             template_id=template_id,
             source=source,
             status=status,
+            has_expired_recipients=has_expired_recipients,
             folder_id=folder_id,
             order_by_column=order_by_column,
             order_by_direction=order_by_direction,
@@ -393,6 +407,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def find_async(
         self,
         *,
@@ -402,6 +419,9 @@ class Documents(BaseSDK):
         template_id: Optional[float] = None,
         source: Optional[models.DocumentFindQueryParamSource] = None,
         status: Optional[models.DocumentFindQueryParamStatus] = None,
+        has_expired_recipients: Optional[
+            models.DocumentFindHasExpiredRecipients
+        ] = None,
         folder_id: Optional[str] = None,
         order_by_column: Optional[models.DocumentFindOrderByColumn] = None,
         order_by_direction: Optional[
@@ -414,7 +434,7 @@ class Documents(BaseSDK):
     ) -> models.DocumentFindResponse:
         r"""Find documents
 
-        Find documents based on a search criteria
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Find documents based on a search criteria
 
         :param query: The search query.
         :param page: The pagination page number, starts at 1.
@@ -422,7 +442,8 @@ class Documents(BaseSDK):
         :param template_id: Filter documents by the template ID used to create it.
         :param source: Filter documents by how it was created.
         :param status: Filter documents by the current status
-        :param folder_id: Filter documents by folder ID
+        :param has_expired_recipients: Filter for documents that have at least one recipient whose signing link has expired.
+        :param folder_id: Filter documents by folder ID. When omitted, only root-level documents (not in any folder) are returned.
         :param order_by_column:
         :param order_by_direction:
         :param retries: Override the default retry configuration for this method
@@ -447,6 +468,7 @@ class Documents(BaseSDK):
             template_id=template_id,
             source=source,
             status=status,
+            has_expired_recipients=has_expired_recipients,
             folder_id=folder_id,
             order_by_column=order_by_column,
             order_by_direction=order_by_direction,
@@ -529,6 +551,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def create(
         self,
         *,
@@ -543,7 +568,7 @@ class Documents(BaseSDK):
     ) -> models.DocumentCreateResponse:
         r"""Create document
 
-        Create a document using form data.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
 
         :param payload:
         :param file:
@@ -642,6 +667,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def create_async(
         self,
         *,
@@ -656,7 +684,7 @@ class Documents(BaseSDK):
     ) -> models.DocumentCreateResponse:
         r"""Create document
 
-        Create a document using form data.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
 
         :param payload:
         :param file:
@@ -755,6 +783,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def update(
         self,
         *,
@@ -772,6 +803,8 @@ class Documents(BaseSDK):
     ) -> models.DocumentUpdateResponse:
         r"""Update document
 
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
+
         :param document_id:
         :param data:
         :param meta:
@@ -871,6 +904,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def update_async(
         self,
         *,
@@ -888,6 +924,8 @@ class Documents(BaseSDK):
     ) -> models.DocumentUpdateResponse:
         r"""Update document
 
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
+
         :param document_id:
         :param data:
         :param meta:
@@ -987,6 +1025,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def delete(
         self,
         *,
@@ -998,6 +1039,8 @@ class Documents(BaseSDK):
     ) -> models.DocumentDeleteResponse:
         r"""Delete document
 
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
+
         :param document_id:
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -1093,6 +1136,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def delete_async(
         self,
         *,
@@ -1104,6 +1150,8 @@ class Documents(BaseSDK):
     ) -> models.DocumentDeleteResponse:
         r"""Delete document
 
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
+
         :param document_id:
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -1199,6 +1247,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def duplicate(
         self,
         *,
@@ -1209,6 +1260,8 @@ class Documents(BaseSDK):
         http_headers: Optional[Mapping[str, str]] = None,
     ) -> models.DocumentDuplicateResponse:
         r"""Duplicate document
+
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
 
         :param document_id:
         :param retries: Override the default retry configuration for this method
@@ -1305,6 +1358,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def duplicate_async(
         self,
         *,
@@ -1315,6 +1371,8 @@ class Documents(BaseSDK):
         http_headers: Optional[Mapping[str, str]] = None,
     ) -> models.DocumentDuplicateResponse:
         r"""Duplicate document
+
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
 
         :param document_id:
         :param retries: Override the default retry configuration for this method
@@ -1411,6 +1469,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def distribute(
         self,
         *,
@@ -1425,7 +1486,7 @@ class Documents(BaseSDK):
     ) -> models.DocumentDistributeResponse:
         r"""Distribute document
 
-        Send the document out to recipients based on your distribution method
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Send the document out to recipients based on your distribution method
 
         :param document_id:
         :param meta:
@@ -1526,6 +1587,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def distribute_async(
         self,
         *,
@@ -1540,7 +1604,7 @@ class Documents(BaseSDK):
     ) -> models.DocumentDistributeResponse:
         r"""Distribute document
 
-        Send the document out to recipients based on your distribution method
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Send the document out to recipients based on your distribution method
 
         :param document_id:
         :param meta:
@@ -1641,6 +1705,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def redistribute(
         self,
         *,
@@ -1653,7 +1720,7 @@ class Documents(BaseSDK):
     ) -> models.DocumentRedistributeResponse:
         r"""Redistribute document
 
-        Redistribute the document to the provided recipients who have not actioned the document. Will use the distribution method set in the document
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Redistribute the document to the provided recipients who have not actioned the document. Will use the distribution method set in the document. This also refreshes the signing-link expiration for the targeted unsigned recipients, renewing any expired links.
 
         :param document_id:
         :param recipients:
@@ -1756,6 +1823,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def redistribute_async(
         self,
         *,
@@ -1768,7 +1838,7 @@ class Documents(BaseSDK):
     ) -> models.DocumentRedistributeResponse:
         r"""Redistribute document
 
-        Redistribute the document to the provided recipients who have not actioned the document. Will use the distribution method set in the document
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Redistribute the document to the provided recipients who have not actioned the document. Will use the distribution method set in the document. This also refreshes the signing-link expiration for the targeted unsigned recipients, renewing any expired links.
 
         :param document_id:
         :param recipients:
@@ -1871,6 +1941,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def download(
         self,
         *,
@@ -1884,6 +1957,8 @@ class Documents(BaseSDK):
         http_headers: Optional[Mapping[str, str]] = None,
     ) -> models.DocumentDownloadResponse:
         r"""Download document
+
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
 
         :param document_id: The ID of the document to download.
         :param version: The version of the document to download. \"signed\" returns the completed document with signatures, \"original\" returns the original uploaded document.
@@ -1987,6 +2062,9 @@ class Documents(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def download_async(
         self,
         *,
@@ -2000,6 +2078,8 @@ class Documents(BaseSDK):
         http_headers: Optional[Mapping[str, str]] = None,
     ) -> models.DocumentDownloadResponse:
         r"""Download document
+
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
 
         :param document_id: The ID of the document to download.
         :param version: The version of the document to download. \"signed\" returns the completed document with signatures, \"original\" returns the original uploaded document.
@@ -2155,7 +2235,7 @@ class Documents(BaseSDK):
     ) -> models.DocumentCreateDocumentTemporaryResponse:
         r"""Create document
 
-        You will need to upload the PDF to the provided URL returned. Note: Once V2 API is released, this will be removed since we will allow direct uploads, instead of using an upload URL.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. You will need to upload the PDF to the provided URL returned. This endpoint will be removed since we will allow direct uploads, instead of using an upload URL.
 
         :param title:
         :param external_id:
@@ -2344,7 +2424,7 @@ class Documents(BaseSDK):
     ) -> models.DocumentCreateDocumentTemporaryResponse:
         r"""Create document
 
-        You will need to upload the PDF to the provided URL returned. Note: Once V2 API is released, this will be removed since we will allow direct uploads, instead of using an upload URL.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. You will need to upload the PDF to the provided URL returned. This endpoint will be removed since we will allow direct uploads, instead of using an upload URL.
 
         :param title:
         :param external_id:

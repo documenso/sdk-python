@@ -11,3 +11,4 @@
 | `ASSISTING_REQUEST`  | ASSISTING_REQUEST    |
 | `CC`                 | CC                   |
 | `DOCUMENT_COMPLETED` | DOCUMENT_COMPLETED   |
+| `REMINDER`           | REMINDER             |
