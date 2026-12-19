@@ -751,7 +751,7 @@ class Items(BaseSDK):
         Download an envelope item by its ID
 
         :param envelope_item_id: The ID of the envelope item to download.
-        :param version: The version of the envelope item to download. \"signed\" returns the completed document with signatures, \"original\" returns the original uploaded document.
+        :param version: The version of the envelope item to download. \"signed\" returns the completed document with all signatures and the audit trail, \"original\" returns the original uploaded document, \"pending\" returns the original document with currently-inserted fields burned in (only valid while the envelope is in PENDING status; not a final executed document).
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -871,7 +871,7 @@ class Items(BaseSDK):
         Download an envelope item by its ID
 
         :param envelope_item_id: The ID of the envelope item to download.
-        :param version: The version of the envelope item to download. \"signed\" returns the completed document with signatures, \"original\" returns the original uploaded document.
+        :param version: The version of the envelope item to download. \"signed\" returns the completed document with all signatures and the audit trail, \"original\" returns the original uploaded document, \"pending\" returns the original document with currently-inserted fields burned in (only valid while the envelope is in PENDING status; not a final executed document).
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds

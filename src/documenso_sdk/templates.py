@@ -11,6 +11,7 @@ from documenso_sdk.types import OptionalNullable, UNSET
 from documenso_sdk.utils import get_security_from_env
 from documenso_sdk.utils.unmarshal_json_response import unmarshal_json_response
 from typing import Any, Dict, List, Mapping, Optional, Union
+from typing_extensions import deprecated
 
 
 class Templates(BaseSDK):
@@ -36,6 +37,9 @@ class Templates(BaseSDK):
             self.sdk_configuration, parent_ref=self.parent_ref
         )
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def find(
         self,
         *,
@@ -51,13 +55,13 @@ class Templates(BaseSDK):
     ) -> models.TemplateFindTemplatesResponse:
         r"""Find templates
 
-        Find templates based on a search criteria
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Find templates based on a search criteria
 
         :param query: The search query.
         :param page: The pagination page number, starts at 1.
         :param per_page: The number of items per page.
         :param type: Filter templates by type.
-        :param folder_id: The ID of the folder to filter templates by.
+        :param folder_id: The ID of the folder to filter templates by. When omitted, only root-level templates (not in any folder) are returned.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -162,6 +166,9 @@ class Templates(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def find_async(
         self,
         *,
@@ -177,13 +184,13 @@ class Templates(BaseSDK):
     ) -> models.TemplateFindTemplatesResponse:
         r"""Find templates
 
-        Find templates based on a search criteria
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Find templates based on a search criteria
 
         :param query: The search query.
         :param page: The pagination page number, starts at 1.
         :param per_page: The number of items per page.
         :param type: Filter templates by type.
-        :param folder_id: The ID of the folder to filter templates by.
+        :param folder_id: The ID of the folder to filter templates by. When omitted, only root-level templates (not in any folder) are returned.
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -288,6 +295,9 @@ class Templates(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def get(
         self,
         *,
@@ -298,6 +308,8 @@ class Templates(BaseSDK):
         http_headers: Optional[Mapping[str, str]] = None,
     ) -> models.TemplateGetTemplateByIDResponse:
         r"""Get template
+
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
 
         :param template_id:
         :param retries: Override the default retry configuration for this method
@@ -402,6 +414,9 @@ class Templates(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def get_async(
         self,
         *,
@@ -412,6 +427,8 @@ class Templates(BaseSDK):
         http_headers: Optional[Mapping[str, str]] = None,
     ) -> models.TemplateGetTemplateByIDResponse:
         r"""Get template
+
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
 
         :param template_id:
         :param retries: Override the default retry configuration for this method
@@ -516,6 +533,9 @@ class Templates(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def create(
         self,
         *,
@@ -534,7 +554,7 @@ class Templates(BaseSDK):
     ) -> models.TemplateCreateTemplateResponse:
         r"""Create template
 
-        Create a new template
+        Create a new template. Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
 
         :param payload:
         :param file:
@@ -641,6 +661,9 @@ class Templates(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def create_async(
         self,
         *,
@@ -659,7 +682,7 @@ class Templates(BaseSDK):
     ) -> models.TemplateCreateTemplateResponse:
         r"""Create template
 
-        Create a new template
+        Create a new template. Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
 
         :param payload:
         :param file:
@@ -766,6 +789,9 @@ class Templates(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def update(
         self,
         *,
@@ -789,6 +815,8 @@ class Templates(BaseSDK):
     ) -> models.TemplateUpdateTemplateResponse:
         r"""Update template
 
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
+
         :param template_id:
         :param data:
         :param meta:
@@ -898,6 +926,9 @@ class Templates(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def update_async(
         self,
         *,
@@ -921,6 +952,8 @@ class Templates(BaseSDK):
     ) -> models.TemplateUpdateTemplateResponse:
         r"""Update template
 
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
+
         :param template_id:
         :param data:
         :param meta:
@@ -1030,6 +1063,9 @@ class Templates(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def duplicate(
         self,
         *,
@@ -1041,6 +1077,8 @@ class Templates(BaseSDK):
     ) -> models.TemplateDuplicateTemplateResponse:
         r"""Duplicate template
 
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
+
         :param template_id:
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -1146,6 +1184,9 @@ class Templates(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def duplicate_async(
         self,
         *,
@@ -1157,6 +1198,8 @@ class Templates(BaseSDK):
     ) -> models.TemplateDuplicateTemplateResponse:
         r"""Duplicate template
 
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
+
         :param template_id:
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -1262,6 +1305,9 @@ class Templates(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def delete(
         self,
         *,
@@ -1272,6 +1318,8 @@ class Templates(BaseSDK):
         http_headers: Optional[Mapping[str, str]] = None,
     ) -> models.TemplateDeleteTemplateResponse:
         r"""Delete template
+
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
 
         :param template_id:
         :param retries: Override the default retry configuration for this method
@@ -1374,6 +1422,9 @@ class Templates(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def delete_async(
         self,
         *,
@@ -1384,6 +1435,8 @@ class Templates(BaseSDK):
         http_headers: Optional[Mapping[str, str]] = None,
     ) -> models.TemplateDeleteTemplateResponse:
         r"""Delete template
+
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
 
         :param template_id:
         :param retries: Override the default retry configuration for this method
@@ -1486,6 +1539,9 @@ class Templates(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def use(
         self,
         *,
@@ -1496,6 +1552,7 @@ class Templates(BaseSDK):
         ],
         external_id: Optional[str] = None,
         distribute_document: Optional[bool] = None,
+        include_contents: Optional[bool] = None,
         custom_document_data_id: Optional[str] = None,
         custom_document_data: Optional[
             Union[
@@ -1542,12 +1599,13 @@ class Templates(BaseSDK):
     ) -> models.TemplateCreateDocumentFromTemplateResponse:
         r"""Use template
 
-        Use the template to create a document
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Use the template to create a document
 
         :param template_id:
         :param recipients:
         :param external_id:
         :param distribute_document:
+        :param include_contents:
         :param custom_document_data_id:
         :param custom_document_data:
         :param folder_id:
@@ -1578,6 +1636,7 @@ class Templates(BaseSDK):
                 List[models.TemplateCreateDocumentFromTemplateRecipientRequest],
             ),
             distribute_document=distribute_document,
+            include_contents=include_contents,
             custom_document_data_id=custom_document_data_id,
             custom_document_data=utils.get_pydantic_model(
                 custom_document_data,
@@ -1692,6 +1751,9 @@ class Templates(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def use_async(
         self,
         *,
@@ -1702,6 +1764,7 @@ class Templates(BaseSDK):
         ],
         external_id: Optional[str] = None,
         distribute_document: Optional[bool] = None,
+        include_contents: Optional[bool] = None,
         custom_document_data_id: Optional[str] = None,
         custom_document_data: Optional[
             Union[
@@ -1748,12 +1811,13 @@ class Templates(BaseSDK):
     ) -> models.TemplateCreateDocumentFromTemplateResponse:
         r"""Use template
 
-        Use the template to create a document
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Use the template to create a document
 
         :param template_id:
         :param recipients:
         :param external_id:
         :param distribute_document:
+        :param include_contents:
         :param custom_document_data_id:
         :param custom_document_data:
         :param folder_id:
@@ -1784,6 +1848,7 @@ class Templates(BaseSDK):
                 List[models.TemplateCreateDocumentFromTemplateRecipientRequest],
             ),
             distribute_document=distribute_document,
+            include_contents=include_contents,
             custom_document_data_id=custom_document_data_id,
             custom_document_data=utils.get_pydantic_model(
                 custom_document_data,

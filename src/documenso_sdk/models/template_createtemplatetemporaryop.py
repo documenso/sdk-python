@@ -28,6 +28,7 @@ class TemplateCreateTemplateTemporaryVisibilityRequest(str, Enum):
 class TemplateCreateTemplateTemporaryGlobalAccessAuthRequest(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class TemplateCreateTemplateTemporaryGlobalActionAuthRequest(str, Enum):
@@ -40,18 +41,22 @@ class TemplateCreateTemplateTemporaryGlobalActionAuthRequest(str, Enum):
 class TemplateCreateTemplateTemporaryTypeRequest(str, Enum):
     PUBLIC = "PUBLIC"
     PRIVATE = "PRIVATE"
+    ORGANISATION = "ORGANISATION"
 
 
 class TemplateCreateTemplateTemporaryDateFormat(str, Enum):
     YYYY_M_MDD_HH_MM_A = "yyyy-MM-dd hh:mm a"
     YYYY_M_MDD = "yyyy-MM-dd"
     DD_MM_SLASH_YYYY = "dd/MM/yyyy"
+    DD_MM_DASH_YYYY = "dd-MM-yyyy"
     MM_DD_SLASH_YYYY = "MM/dd/yyyy"
     YY_M_MDD = "yy-MM-dd"
     MMMM_DD_COMMA_YYYY = "MMMM dd, yyyy"
     EEEE_MMMM_DD_COMMA_YYYY = "EEEE, MMMM dd, yyyy"
     DD_MM_SLASH_YYYY_HH_MM_A = "dd/MM/yyyy hh:mm a"
     DD_MM_SLASH_YYYY_H_HMM = "dd/MM/yyyy HH:mm"
+    DD_MM_DASH_YYYY_HH_MM_A = "dd-MM-yyyy hh:mm a"
+    DD_MM_DASH_YYYY_H_HMM = "dd-MM-yyyy HH:mm"
     MM_DD_SLASH_YYYY_HH_MM_A = "MM/dd/yyyy hh:mm a"
     MM_DD_SLASH_YYYY_H_HMM = "MM/dd/yyyy HH:mm"
     DD_DOT_MM_DOT_YYYY = "dd.MM.yyyy"
@@ -80,6 +85,8 @@ class TemplateCreateTemplateTemporaryMetaEmailSettingsTypedDict(TypedDict):
     document_completed: NotRequired[bool]
     document_deleted: NotRequired[bool]
     owner_document_completed: NotRequired[bool]
+    owner_recipient_expired: NotRequired[bool]
+    owner_document_created: NotRequired[bool]
 
 
 class TemplateCreateTemplateTemporaryMetaEmailSettings(BaseModel):
@@ -111,6 +118,14 @@ class TemplateCreateTemplateTemporaryMetaEmailSettings(BaseModel):
         Optional[bool], pydantic.Field(alias="ownerDocumentCompleted")
     ] = True
 
+    owner_recipient_expired: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerRecipientExpired")
+    ] = True
+
+    owner_document_created: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerDocumentCreated")
+    ] = True
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
@@ -122,6 +137,8 @@ class TemplateCreateTemplateTemporaryMetaEmailSettings(BaseModel):
                 "documentCompleted",
                 "documentDeleted",
                 "ownerDocumentCompleted",
+                "ownerRecipientExpired",
+                "ownerDocumentCreated",
             ]
         )
         serialized = handler(self)
@@ -535,6 +552,7 @@ class TemplateCreateTemplateTemporaryBadRequestError(DocumensoError):
 class TemplateCreateTemplateTemporaryTypeResponse(str, Enum):
     PUBLIC = "PUBLIC"
     PRIVATE = "PRIVATE"
+    ORGANISATION = "ORGANISATION"
 
 
 class TemplateCreateTemplateTemporaryVisibilityResponse(str, Enum):
@@ -546,6 +564,7 @@ class TemplateCreateTemplateTemporaryVisibilityResponse(str, Enum):
 class TemplateCreateTemplateTemporaryGlobalAccessAuthResponse(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class TemplateCreateTemplateTemporaryGlobalActionAuthResponse(str, Enum):
@@ -616,6 +635,8 @@ class TemplateCreateTemplateTemporaryTemplateMetaEmailSettingsTypedDict(TypedDic
     document_completed: NotRequired[bool]
     document_deleted: NotRequired[bool]
     owner_document_completed: NotRequired[bool]
+    owner_recipient_expired: NotRequired[bool]
+    owner_document_created: NotRequired[bool]
 
 
 class TemplateCreateTemplateTemporaryTemplateMetaEmailSettings(BaseModel):
@@ -647,6 +668,14 @@ class TemplateCreateTemplateTemporaryTemplateMetaEmailSettings(BaseModel):
         Optional[bool], pydantic.Field(alias="ownerDocumentCompleted")
     ] = True
 
+    owner_recipient_expired: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerRecipientExpired")
+    ] = True
+
+    owner_document_created: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerDocumentCreated")
+    ] = True
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
@@ -658,6 +687,8 @@ class TemplateCreateTemplateTemporaryTemplateMetaEmailSettings(BaseModel):
                 "documentCompleted",
                 "documentDeleted",
                 "ownerDocumentCompleted",
+                "ownerRecipientExpired",
+                "ownerDocumentCreated",
             ]
         )
         serialized = handler(self)
@@ -846,6 +877,7 @@ class TemplateCreateTemplateTemporarySendStatus(str, Enum):
 class TemplateCreateTemplateTemporaryAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class TemplateCreateTemplateTemporaryActionAuth(str, Enum):
@@ -885,6 +917,8 @@ class TemplateCreateTemplateTemporaryRecipientTypedDict(TypedDict):
     token: str
     document_deleted_at: Nullable[str]
     expired: Nullable[str]
+    expires_at: Nullable[str]
+    expiration_notified_at: Nullable[str]
     signed_at: Nullable[str]
     auth_options: Nullable[TemplateCreateTemplateTemporaryRecipientAuthOptionsTypedDict]
     signing_order: Nullable[float]
@@ -925,6 +959,12 @@ class TemplateCreateTemplateTemporaryRecipient(BaseModel):
 
     expired: Nullable[str]
 
+    expires_at: Annotated[Nullable[str], pydantic.Field(alias="expiresAt")]
+
+    expiration_notified_at: Annotated[
+        Nullable[str], pydantic.Field(alias="expirationNotifiedAt")
+    ]
+
     signed_at: Annotated[Nullable[str], pydantic.Field(alias="signedAt")]
 
     auth_options: Annotated[
@@ -951,6 +991,8 @@ class TemplateCreateTemplateTemporaryRecipient(BaseModel):
             [
                 "documentDeletedAt",
                 "expired",
+                "expiresAt",
+                "expirationNotifiedAt",
                 "signedAt",
                 "authOptions",
                 "signingOrder",
@@ -995,6 +1037,13 @@ class TemplateCreateTemplateTemporaryFieldType(str, Enum):
     DROPDOWN = "DROPDOWN"
 
 
+class TemplateCreateTemplateTemporaryOverflow10(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateCreateTemplateTemporaryTypeDropdown(str, Enum):
     DROPDOWN = "dropdown"
 
@@ -1014,6 +1063,7 @@ class TemplateCreateTemplateTemporaryFieldMetaDropdownTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateTemplateTemporaryOverflow10]
     values: NotRequired[List[TemplateCreateTemplateTemporaryValue3TypedDict]]
     default_value: NotRequired[str]
 
@@ -1031,6 +1081,8 @@ class TemplateCreateTemplateTemporaryFieldMetaDropdown(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateCreateTemplateTemporaryOverflow10] = None
+
     values: Optional[List[TemplateCreateTemplateTemporaryValue3]] = None
 
     default_value: Annotated[Optional[str], pydantic.Field(alias="defaultValue")] = None
@@ -1044,6 +1096,7 @@ class TemplateCreateTemplateTemporaryFieldMetaDropdown(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "values",
                 "defaultValue",
             ]
@@ -1060,6 +1113,13 @@ class TemplateCreateTemplateTemporaryFieldMetaDropdown(BaseModel):
                     m[k] = val
 
         return m
+
+
+class TemplateCreateTemplateTemporaryOverflow9(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateCreateTemplateTemporaryTypeCheckbox(str, Enum):
@@ -1092,6 +1152,8 @@ class TemplateCreateTemplateTemporaryFieldMetaCheckboxTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateTemplateTemporaryOverflow9]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[TemplateCreateTemplateTemporaryValue2TypedDict]]
     validation_rule: NotRequired[str]
     validation_length: NotRequired[float]
@@ -1110,6 +1172,12 @@ class TemplateCreateTemplateTemporaryFieldMetaCheckbox(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[TemplateCreateTemplateTemporaryOverflow9] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
 
     values: Optional[List[TemplateCreateTemplateTemporaryValue2]] = None
 
@@ -1134,24 +1202,42 @@ class TemplateCreateTemplateTemporaryFieldMetaCheckbox(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "validationRule",
                 "validationLength",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class TemplateCreateTemplateTemporaryOverflow8(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateCreateTemplateTemporaryTypeRadio(str, Enum):
@@ -1184,6 +1270,8 @@ class TemplateCreateTemplateTemporaryFieldMetaRadioTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateTemplateTemporaryOverflow8]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[TemplateCreateTemplateTemporaryValue1TypedDict]]
     direction: NotRequired[TemplateCreateTemplateTemporaryDirection1]
 
@@ -1201,6 +1289,12 @@ class TemplateCreateTemplateTemporaryFieldMetaRadio(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateCreateTemplateTemporaryOverflow8] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
+
     values: Optional[List[TemplateCreateTemplateTemporaryValue1]] = None
 
     direction: Optional[TemplateCreateTemplateTemporaryDirection1] = (
@@ -1216,22 +1310,40 @@ class TemplateCreateTemplateTemporaryFieldMetaRadio(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class TemplateCreateTemplateTemporaryOverflow7(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateCreateTemplateTemporaryTypeNumber(str, Enum):
@@ -1257,6 +1369,7 @@ class TemplateCreateTemplateTemporaryFieldMetaNumberTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateTemplateTemporaryOverflow7]
     number_format: NotRequired[Nullable[str]]
     value: NotRequired[str]
     min_value: NotRequired[Nullable[float]]
@@ -1279,6 +1392,8 @@ class TemplateCreateTemplateTemporaryFieldMetaNumber(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[TemplateCreateTemplateTemporaryOverflow7] = None
 
     number_format: Annotated[
         OptionalNullable[str], pydantic.Field(alias="numberFormat")
@@ -1321,6 +1436,7 @@ class TemplateCreateTemplateTemporaryFieldMetaNumber(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "numberFormat",
                 "value",
                 "minValue",
@@ -1363,6 +1479,13 @@ class TemplateCreateTemplateTemporaryFieldMetaNumber(BaseModel):
         return m
 
 
+class TemplateCreateTemplateTemporaryOverflow6(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateCreateTemplateTemporaryTypeText(str, Enum):
     TEXT = "text"
 
@@ -1386,6 +1509,7 @@ class TemplateCreateTemplateTemporaryFieldMetaTextTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateTemplateTemporaryOverflow6]
     text: NotRequired[str]
     character_limit: NotRequired[float]
     text_align: NotRequired[TemplateCreateTemplateTemporaryTextAlign5]
@@ -1406,6 +1530,8 @@ class TemplateCreateTemplateTemporaryFieldMetaText(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[TemplateCreateTemplateTemporaryOverflow6] = None
 
     text: Optional[str] = None
 
@@ -1440,6 +1566,7 @@ class TemplateCreateTemplateTemporaryFieldMetaText(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "text",
                 "characterLimit",
                 "textAlign",
@@ -1471,6 +1598,13 @@ class TemplateCreateTemplateTemporaryFieldMetaText(BaseModel):
         return m
 
 
+class TemplateCreateTemplateTemporaryOverflow5(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateCreateTemplateTemporaryTypeDate(str, Enum):
     DATE = "date"
 
@@ -1488,6 +1622,7 @@ class TemplateCreateTemplateTemporaryFieldMetaDateTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateTemplateTemporaryOverflow5]
     text_align: NotRequired[TemplateCreateTemplateTemporaryTextAlign4]
 
 
@@ -1504,6 +1639,10 @@ class TemplateCreateTemplateTemporaryFieldMetaDate(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateCreateTemplateTemporaryOverflow5] = (
+        TemplateCreateTemplateTemporaryOverflow5.AUTO
+    )
+
     text_align: Annotated[
         Optional[TemplateCreateTemplateTemporaryTextAlign4],
         pydantic.Field(alias="textAlign"),
@@ -1512,7 +1651,15 @@ class TemplateCreateTemplateTemporaryFieldMetaDate(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1526,6 +1673,13 @@ class TemplateCreateTemplateTemporaryFieldMetaDate(BaseModel):
                     m[k] = val
 
         return m
+
+
+class TemplateCreateTemplateTemporaryOverflow4(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateCreateTemplateTemporaryTypeEmail(str, Enum):
@@ -1545,6 +1699,7 @@ class TemplateCreateTemplateTemporaryFieldMetaEmailTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateTemplateTemporaryOverflow4]
     text_align: NotRequired[TemplateCreateTemplateTemporaryTextAlign3]
 
 
@@ -1561,6 +1716,10 @@ class TemplateCreateTemplateTemporaryFieldMetaEmail(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateCreateTemplateTemporaryOverflow4] = (
+        TemplateCreateTemplateTemporaryOverflow4.AUTO
+    )
+
     text_align: Annotated[
         Optional[TemplateCreateTemplateTemporaryTextAlign3],
         pydantic.Field(alias="textAlign"),
@@ -1569,7 +1728,15 @@ class TemplateCreateTemplateTemporaryFieldMetaEmail(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1583,6 +1750,13 @@ class TemplateCreateTemplateTemporaryFieldMetaEmail(BaseModel):
                     m[k] = val
 
         return m
+
+
+class TemplateCreateTemplateTemporaryOverflow3(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateCreateTemplateTemporaryTypeName(str, Enum):
@@ -1602,6 +1776,7 @@ class TemplateCreateTemplateTemporaryFieldMetaNameTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateTemplateTemporaryOverflow3]
     text_align: NotRequired[TemplateCreateTemplateTemporaryTextAlign2]
 
 
@@ -1618,6 +1793,8 @@ class TemplateCreateTemplateTemporaryFieldMetaName(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateCreateTemplateTemporaryOverflow3] = None
+
     text_align: Annotated[
         Optional[TemplateCreateTemplateTemporaryTextAlign2],
         pydantic.Field(alias="textAlign"),
@@ -1626,7 +1803,15 @@ class TemplateCreateTemplateTemporaryFieldMetaName(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1642,6 +1827,13 @@ class TemplateCreateTemplateTemporaryFieldMetaName(BaseModel):
         return m
 
 
+class TemplateCreateTemplateTemporaryOverflow2(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateCreateTemplateTemporaryTypeInitials(str, Enum):
     INITIALS = "initials"
 
@@ -1652,6 +1844,11 @@ class TemplateCreateTemplateTemporaryTextAlign1(str, Enum):
     RIGHT = "right"
 
 
+class TemplateCreateTemplateTemporaryFontFamily(str, Enum):
+    SANS_SERIF = "sans-serif"
+    HANDWRITING = "handwriting"
+
+
 class TemplateCreateTemplateTemporaryFieldMetaInitialsTypedDict(TypedDict):
     type: TemplateCreateTemplateTemporaryTypeInitials
     label: NotRequired[str]
@@ -1659,7 +1856,9 @@ class TemplateCreateTemplateTemporaryFieldMetaInitialsTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateTemplateTemporaryOverflow2]
     text_align: NotRequired[TemplateCreateTemplateTemporaryTextAlign1]
+    font_family: NotRequired[TemplateCreateTemplateTemporaryFontFamily]
 
 
 class TemplateCreateTemplateTemporaryFieldMetaInitials(BaseModel):
@@ -1675,15 +1874,31 @@ class TemplateCreateTemplateTemporaryFieldMetaInitials(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateCreateTemplateTemporaryOverflow2] = None
+
     text_align: Annotated[
         Optional[TemplateCreateTemplateTemporaryTextAlign1],
         pydantic.Field(alias="textAlign"),
     ] = None
 
+    font_family: Annotated[
+        Optional[TemplateCreateTemplateTemporaryFontFamily],
+        pydantic.Field(alias="fontFamily"),
+    ] = None
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+                "fontFamily",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1699,6 +1914,13 @@ class TemplateCreateTemplateTemporaryFieldMetaInitials(BaseModel):
         return m
 
 
+class TemplateCreateTemplateTemporaryOverflow1(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateCreateTemplateTemporaryTypeSignature(str, Enum):
     SIGNATURE = "signature"
 
@@ -1710,6 +1932,7 @@ class TemplateCreateTemplateTemporaryFieldMetaSignatureTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateTemplateTemporaryOverflow1]
 
 
 class TemplateCreateTemplateTemporaryFieldMetaSignature(BaseModel):
@@ -1725,10 +1948,14 @@ class TemplateCreateTemplateTemporaryFieldMetaSignature(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateCreateTemplateTemporaryOverflow1] = (
+        TemplateCreateTemplateTemporaryOverflow1.AUTO
+    )
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize"]
+            ["label", "placeholder", "required", "readOnly", "fontSize", "overflow"]
         )
         serialized = handler(self)
         m = {}
@@ -1748,12 +1975,12 @@ TemplateCreateTemplateTemporaryFieldMetaUnionTypedDict = TypeAliasType(
     "TemplateCreateTemplateTemporaryFieldMetaUnionTypedDict",
     Union[
         TemplateCreateTemplateTemporaryFieldMetaSignatureTypedDict,
-        TemplateCreateTemplateTemporaryFieldMetaInitialsTypedDict,
         TemplateCreateTemplateTemporaryFieldMetaNameTypedDict,
         TemplateCreateTemplateTemporaryFieldMetaEmailTypedDict,
         TemplateCreateTemplateTemporaryFieldMetaDateTypedDict,
-        TemplateCreateTemplateTemporaryFieldMetaRadioTypedDict,
+        TemplateCreateTemplateTemporaryFieldMetaInitialsTypedDict,
         TemplateCreateTemplateTemporaryFieldMetaDropdownTypedDict,
+        TemplateCreateTemplateTemporaryFieldMetaRadioTypedDict,
         TemplateCreateTemplateTemporaryFieldMetaCheckboxTypedDict,
         TemplateCreateTemplateTemporaryFieldMetaTextTypedDict,
         TemplateCreateTemplateTemporaryFieldMetaNumberTypedDict,
@@ -1793,6 +2020,8 @@ class TemplateCreateTemplateTemporaryFieldTypedDict(TypedDict):
     custom_text: str
     inserted: bool
     field_meta: Nullable[TemplateCreateTemplateTemporaryFieldMetaUnionTypedDict]
+    group_id: Nullable[str]
+    external_id: Nullable[str]
     document_id: NotRequired[Nullable[float]]
     template_id: NotRequired[Nullable[float]]
 
@@ -1829,6 +2058,10 @@ class TemplateCreateTemplateTemporaryField(BaseModel):
         pydantic.Field(alias="fieldMeta"),
     ]
 
+    group_id: Annotated[Nullable[str], pydantic.Field(alias="groupId")]
+
+    external_id: Annotated[Nullable[str], pydantic.Field(alias="externalId")]
+
     document_id: Annotated[
         OptionalNullable[float], pydantic.Field(alias="documentId")
     ] = UNSET
@@ -1840,7 +2073,9 @@ class TemplateCreateTemplateTemporaryField(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(["documentId", "templateId"])
-        nullable_fields = set(["fieldMeta", "documentId", "templateId"])
+        nullable_fields = set(
+            ["fieldMeta", "groupId", "externalId", "documentId", "templateId"]
+        )
         serialized = handler(self)
         m = {}
 

@@ -23,6 +23,13 @@ class FieldUpdateTemplateFieldsTypeDropdownRequest1(str, Enum):
     DROPDOWN = "DROPDOWN"
 
 
+class FieldUpdateTemplateFieldsOverflowDropdown(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldUpdateTemplateFieldsTypeDropdownRequest2(str, Enum):
     DROPDOWN = "dropdown"
 
@@ -42,6 +49,7 @@ class FieldUpdateTemplateFieldsFieldMetaDropdownRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowDropdown]
     values: NotRequired[List[FieldUpdateTemplateFieldsValueDropdownTypedDict]]
     default_value: NotRequired[str]
 
@@ -59,6 +67,8 @@ class FieldUpdateTemplateFieldsFieldMetaDropdownRequest(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowDropdown] = None
+
     values: Optional[List[FieldUpdateTemplateFieldsValueDropdown]] = None
 
     default_value: Annotated[Optional[str], pydantic.Field(alias="defaultValue")] = None
@@ -72,6 +82,7 @@ class FieldUpdateTemplateFieldsFieldMetaDropdownRequest(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "values",
                 "defaultValue",
             ]
@@ -144,6 +155,13 @@ class FieldUpdateTemplateFieldsTypeCheckboxRequest1(str, Enum):
     CHECKBOX = "CHECKBOX"
 
 
+class FieldUpdateTemplateFieldsOverflowCheckbox(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldUpdateTemplateFieldsTypeCheckboxRequest2(str, Enum):
     CHECKBOX = "checkbox"
 
@@ -174,6 +192,8 @@ class FieldUpdateTemplateFieldsFieldMetaCheckboxRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowCheckbox]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[FieldUpdateTemplateFieldsValueCheckboxTypedDict]]
     validation_rule: NotRequired[str]
     validation_length: NotRequired[float]
@@ -192,6 +212,12 @@ class FieldUpdateTemplateFieldsFieldMetaCheckboxRequest(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowCheckbox] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
 
     values: Optional[List[FieldUpdateTemplateFieldsValueCheckbox]] = None
 
@@ -216,21 +242,32 @@ class FieldUpdateTemplateFieldsFieldMetaCheckboxRequest(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "validationRule",
                 "validationLength",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -290,6 +327,13 @@ class FieldUpdateTemplateFieldsTypeRadioRequest1(str, Enum):
     RADIO = "RADIO"
 
 
+class FieldUpdateTemplateFieldsOverflowRadio(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldUpdateTemplateFieldsTypeRadioRequest2(str, Enum):
     RADIO = "radio"
 
@@ -320,6 +364,8 @@ class FieldUpdateTemplateFieldsFieldMetaRadioRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowRadio]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[FieldUpdateTemplateFieldsValueRadioTypedDict]]
     direction: NotRequired[FieldUpdateTemplateFieldsDirectionRadio]
 
@@ -337,6 +383,12 @@ class FieldUpdateTemplateFieldsFieldMetaRadioRequest(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowRadio] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
+
     values: Optional[List[FieldUpdateTemplateFieldsValueRadio]] = None
 
     direction: Optional[FieldUpdateTemplateFieldsDirectionRadio] = (
@@ -352,19 +404,30 @@ class FieldUpdateTemplateFieldsFieldMetaRadioRequest(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -424,6 +487,13 @@ class FieldUpdateTemplateFieldsTypeNumberRequest1(str, Enum):
     NUMBER = "NUMBER"
 
 
+class FieldUpdateTemplateFieldsOverflowNumber(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldUpdateTemplateFieldsTypeNumberRequest2(str, Enum):
     NUMBER = "number"
 
@@ -447,6 +517,7 @@ class FieldUpdateTemplateFieldsFieldMetaNumberRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowNumber]
     number_format: NotRequired[Nullable[str]]
     value: NotRequired[str]
     min_value: NotRequired[Nullable[float]]
@@ -469,6 +540,8 @@ class FieldUpdateTemplateFieldsFieldMetaNumberRequest(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowNumber] = None
 
     number_format: Annotated[
         OptionalNullable[str], pydantic.Field(alias="numberFormat")
@@ -511,6 +584,7 @@ class FieldUpdateTemplateFieldsFieldMetaNumberRequest(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "numberFormat",
                 "value",
                 "minValue",
@@ -607,6 +681,13 @@ class FieldUpdateTemplateFieldsTypeTextRequest1(str, Enum):
     TEXT = "TEXT"
 
 
+class FieldUpdateTemplateFieldsOverflowText(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldUpdateTemplateFieldsTypeTextRequest2(str, Enum):
     TEXT = "text"
 
@@ -630,6 +711,7 @@ class FieldUpdateTemplateFieldsFieldMetaTextRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowText]
     text: NotRequired[str]
     character_limit: NotRequired[float]
     text_align: NotRequired[FieldUpdateTemplateFieldsTextAlignText]
@@ -650,6 +732,8 @@ class FieldUpdateTemplateFieldsFieldMetaTextRequest(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowText] = None
 
     text: Optional[str] = None
 
@@ -684,6 +768,7 @@ class FieldUpdateTemplateFieldsFieldMetaTextRequest(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "text",
                 "characterLimit",
                 "textAlign",
@@ -769,6 +854,13 @@ class FieldUpdateTemplateFieldsTypeDateRequest1(str, Enum):
     DATE = "DATE"
 
 
+class FieldUpdateTemplateFieldsOverflowDate(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldUpdateTemplateFieldsTypeDateRequest2(str, Enum):
     DATE = "date"
 
@@ -786,6 +878,7 @@ class FieldUpdateTemplateFieldsFieldMetaDateRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowDate]
     text_align: NotRequired[FieldUpdateTemplateFieldsTextAlignDate]
 
 
@@ -802,6 +895,10 @@ class FieldUpdateTemplateFieldsFieldMetaDateRequest(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowDate] = (
+        FieldUpdateTemplateFieldsOverflowDate.AUTO
+    )
+
     text_align: Annotated[
         Optional[FieldUpdateTemplateFieldsTextAlignDate],
         pydantic.Field(alias="textAlign"),
@@ -810,7 +907,15 @@ class FieldUpdateTemplateFieldsFieldMetaDateRequest(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -880,6 +985,13 @@ class FieldUpdateTemplateFieldsTypeEmailRequest1(str, Enum):
     EMAIL = "EMAIL"
 
 
+class FieldUpdateTemplateFieldsOverflowEmail(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldUpdateTemplateFieldsTypeEmailRequest2(str, Enum):
     EMAIL = "email"
 
@@ -897,6 +1009,7 @@ class FieldUpdateTemplateFieldsFieldMetaEmailRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowEmail]
     text_align: NotRequired[FieldUpdateTemplateFieldsTextAlignEmail]
 
 
@@ -913,6 +1026,10 @@ class FieldUpdateTemplateFieldsFieldMetaEmailRequest(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowEmail] = (
+        FieldUpdateTemplateFieldsOverflowEmail.AUTO
+    )
+
     text_align: Annotated[
         Optional[FieldUpdateTemplateFieldsTextAlignEmail],
         pydantic.Field(alias="textAlign"),
@@ -921,7 +1038,15 @@ class FieldUpdateTemplateFieldsFieldMetaEmailRequest(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -991,6 +1116,13 @@ class FieldUpdateTemplateFieldsTypeNameRequest1(str, Enum):
     NAME = "NAME"
 
 
+class FieldUpdateTemplateFieldsOverflowName(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldUpdateTemplateFieldsTypeNameRequest2(str, Enum):
     NAME = "name"
 
@@ -1008,6 +1140,7 @@ class FieldUpdateTemplateFieldsFieldMetaNameRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowName]
     text_align: NotRequired[FieldUpdateTemplateFieldsTextAlignName]
 
 
@@ -1024,6 +1157,8 @@ class FieldUpdateTemplateFieldsFieldMetaNameRequest(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowName] = None
+
     text_align: Annotated[
         Optional[FieldUpdateTemplateFieldsTextAlignName],
         pydantic.Field(alias="textAlign"),
@@ -1032,7 +1167,15 @@ class FieldUpdateTemplateFieldsFieldMetaNameRequest(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1102,6 +1245,13 @@ class FieldUpdateTemplateFieldsTypeInitialsRequest1(str, Enum):
     INITIALS = "INITIALS"
 
 
+class FieldUpdateTemplateFieldsOverflowInitials(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldUpdateTemplateFieldsTypeInitialsRequest2(str, Enum):
     INITIALS = "initials"
 
@@ -1112,6 +1262,11 @@ class FieldUpdateTemplateFieldsTextAlignInitials(str, Enum):
     RIGHT = "right"
 
 
+class FieldUpdateTemplateFieldsFontFamilyRequest(str, Enum):
+    SANS_SERIF = "sans-serif"
+    HANDWRITING = "handwriting"
+
+
 class FieldUpdateTemplateFieldsFieldMetaInitialsRequestTypedDict(TypedDict):
     type: FieldUpdateTemplateFieldsTypeInitialsRequest2
     label: NotRequired[str]
@@ -1119,7 +1274,9 @@ class FieldUpdateTemplateFieldsFieldMetaInitialsRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowInitials]
     text_align: NotRequired[FieldUpdateTemplateFieldsTextAlignInitials]
+    font_family: NotRequired[FieldUpdateTemplateFieldsFontFamilyRequest]
 
 
 class FieldUpdateTemplateFieldsFieldMetaInitialsRequest(BaseModel):
@@ -1135,15 +1292,31 @@ class FieldUpdateTemplateFieldsFieldMetaInitialsRequest(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowInitials] = None
+
     text_align: Annotated[
         Optional[FieldUpdateTemplateFieldsTextAlignInitials],
         pydantic.Field(alias="textAlign"),
     ] = None
 
+    font_family: Annotated[
+        Optional[FieldUpdateTemplateFieldsFontFamilyRequest],
+        pydantic.Field(alias="fontFamily"),
+    ] = None
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+                "fontFamily",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1259,6 +1432,13 @@ class FieldUpdateTemplateFieldsTypeSignatureRequest1(str, Enum):
     SIGNATURE = "SIGNATURE"
 
 
+class FieldUpdateTemplateFieldsOverflowSignature(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldUpdateTemplateFieldsTypeSignatureRequest2(str, Enum):
     SIGNATURE = "signature"
 
@@ -1270,6 +1450,7 @@ class FieldUpdateTemplateFieldsFieldMetaSignatureRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowSignature]
 
 
 class FieldUpdateTemplateFieldsFieldMetaSignatureRequest(BaseModel):
@@ -1285,10 +1466,14 @@ class FieldUpdateTemplateFieldsFieldMetaSignatureRequest(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowSignature] = (
+        FieldUpdateTemplateFieldsOverflowSignature.AUTO
+    )
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize"]
+            ["label", "placeholder", "required", "readOnly", "fontSize", "overflow"]
         )
         serialized = handler(self)
         m = {}
@@ -1543,6 +1728,13 @@ class FieldUpdateTemplateFieldsTypeResponse(str, Enum):
     DROPDOWN = "DROPDOWN"
 
 
+class FieldUpdateTemplateFieldsOverflowResponse10(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldUpdateTemplateFieldsFieldMetaTypeDropdown(str, Enum):
     DROPDOWN = "dropdown"
 
@@ -1562,6 +1754,7 @@ class FieldUpdateTemplateFieldsFieldMetaDropdownResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowResponse10]
     values: NotRequired[List[FieldUpdateTemplateFieldsValueResponse3TypedDict]]
     default_value: NotRequired[str]
 
@@ -1579,6 +1772,8 @@ class FieldUpdateTemplateFieldsFieldMetaDropdownResponse(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowResponse10] = None
+
     values: Optional[List[FieldUpdateTemplateFieldsValueResponse3]] = None
 
     default_value: Annotated[Optional[str], pydantic.Field(alias="defaultValue")] = None
@@ -1592,6 +1787,7 @@ class FieldUpdateTemplateFieldsFieldMetaDropdownResponse(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "values",
                 "defaultValue",
             ]
@@ -1608,6 +1804,13 @@ class FieldUpdateTemplateFieldsFieldMetaDropdownResponse(BaseModel):
                     m[k] = val
 
         return m
+
+
+class FieldUpdateTemplateFieldsOverflowResponse9(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class FieldUpdateTemplateFieldsFieldMetaTypeCheckbox(str, Enum):
@@ -1640,6 +1843,8 @@ class FieldUpdateTemplateFieldsFieldMetaCheckboxResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowResponse9]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[FieldUpdateTemplateFieldsValueResponse2TypedDict]]
     validation_rule: NotRequired[str]
     validation_length: NotRequired[float]
@@ -1658,6 +1863,12 @@ class FieldUpdateTemplateFieldsFieldMetaCheckboxResponse(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowResponse9] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
 
     values: Optional[List[FieldUpdateTemplateFieldsValueResponse2]] = None
 
@@ -1682,24 +1893,42 @@ class FieldUpdateTemplateFieldsFieldMetaCheckboxResponse(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "validationRule",
                 "validationLength",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class FieldUpdateTemplateFieldsOverflowResponse8(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class FieldUpdateTemplateFieldsFieldMetaTypeRadio(str, Enum):
@@ -1732,6 +1961,8 @@ class FieldUpdateTemplateFieldsFieldMetaRadioResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowResponse8]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[FieldUpdateTemplateFieldsValueResponse1TypedDict]]
     direction: NotRequired[FieldUpdateTemplateFieldsDirectionResponse1]
 
@@ -1749,6 +1980,12 @@ class FieldUpdateTemplateFieldsFieldMetaRadioResponse(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowResponse8] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
+
     values: Optional[List[FieldUpdateTemplateFieldsValueResponse1]] = None
 
     direction: Optional[FieldUpdateTemplateFieldsDirectionResponse1] = (
@@ -1764,22 +2001,40 @@ class FieldUpdateTemplateFieldsFieldMetaRadioResponse(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class FieldUpdateTemplateFieldsOverflowResponse7(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class FieldUpdateTemplateFieldsFieldMetaTypeNumber(str, Enum):
@@ -1805,6 +2060,7 @@ class FieldUpdateTemplateFieldsFieldMetaNumberResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowResponse7]
     number_format: NotRequired[Nullable[str]]
     value: NotRequired[str]
     min_value: NotRequired[Nullable[float]]
@@ -1829,6 +2085,8 @@ class FieldUpdateTemplateFieldsFieldMetaNumberResponse(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowResponse7] = None
 
     number_format: Annotated[
         OptionalNullable[str], pydantic.Field(alias="numberFormat")
@@ -1871,6 +2129,7 @@ class FieldUpdateTemplateFieldsFieldMetaNumberResponse(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "numberFormat",
                 "value",
                 "minValue",
@@ -1913,6 +2172,13 @@ class FieldUpdateTemplateFieldsFieldMetaNumberResponse(BaseModel):
         return m
 
 
+class FieldUpdateTemplateFieldsOverflowResponse6(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldUpdateTemplateFieldsFieldMetaTypeText(str, Enum):
     TEXT = "text"
 
@@ -1936,6 +2202,7 @@ class FieldUpdateTemplateFieldsFieldMetaTextResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowResponse6]
     text: NotRequired[str]
     character_limit: NotRequired[float]
     text_align: NotRequired[FieldUpdateTemplateFieldsTextAlignResponse5]
@@ -1958,6 +2225,8 @@ class FieldUpdateTemplateFieldsFieldMetaTextResponse(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowResponse6] = None
 
     text: Optional[str] = None
 
@@ -1992,6 +2261,7 @@ class FieldUpdateTemplateFieldsFieldMetaTextResponse(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "text",
                 "characterLimit",
                 "textAlign",
@@ -2023,6 +2293,13 @@ class FieldUpdateTemplateFieldsFieldMetaTextResponse(BaseModel):
         return m
 
 
+class FieldUpdateTemplateFieldsOverflowResponse5(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldUpdateTemplateFieldsFieldMetaTypeDate(str, Enum):
     DATE = "date"
 
@@ -2040,6 +2317,7 @@ class FieldUpdateTemplateFieldsFieldMetaDateResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowResponse5]
     text_align: NotRequired[FieldUpdateTemplateFieldsTextAlignResponse4]
 
 
@@ -2056,6 +2334,10 @@ class FieldUpdateTemplateFieldsFieldMetaDateResponse(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowResponse5] = (
+        FieldUpdateTemplateFieldsOverflowResponse5.AUTO
+    )
+
     text_align: Annotated[
         Optional[FieldUpdateTemplateFieldsTextAlignResponse4],
         pydantic.Field(alias="textAlign"),
@@ -2064,7 +2346,15 @@ class FieldUpdateTemplateFieldsFieldMetaDateResponse(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -2078,6 +2368,13 @@ class FieldUpdateTemplateFieldsFieldMetaDateResponse(BaseModel):
                     m[k] = val
 
         return m
+
+
+class FieldUpdateTemplateFieldsOverflowResponse4(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class FieldUpdateTemplateFieldsFieldMetaTypeEmail(str, Enum):
@@ -2097,6 +2394,7 @@ class FieldUpdateTemplateFieldsFieldMetaEmailResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowResponse4]
     text_align: NotRequired[FieldUpdateTemplateFieldsTextAlignResponse3]
 
 
@@ -2113,6 +2411,10 @@ class FieldUpdateTemplateFieldsFieldMetaEmailResponse(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowResponse4] = (
+        FieldUpdateTemplateFieldsOverflowResponse4.AUTO
+    )
+
     text_align: Annotated[
         Optional[FieldUpdateTemplateFieldsTextAlignResponse3],
         pydantic.Field(alias="textAlign"),
@@ -2121,7 +2423,15 @@ class FieldUpdateTemplateFieldsFieldMetaEmailResponse(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -2135,6 +2445,13 @@ class FieldUpdateTemplateFieldsFieldMetaEmailResponse(BaseModel):
                     m[k] = val
 
         return m
+
+
+class FieldUpdateTemplateFieldsOverflowResponse3(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class FieldUpdateTemplateFieldsFieldMetaTypeName(str, Enum):
@@ -2154,6 +2471,7 @@ class FieldUpdateTemplateFieldsFieldMetaNameResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowResponse3]
     text_align: NotRequired[FieldUpdateTemplateFieldsTextAlignResponse2]
 
 
@@ -2170,6 +2488,8 @@ class FieldUpdateTemplateFieldsFieldMetaNameResponse(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowResponse3] = None
+
     text_align: Annotated[
         Optional[FieldUpdateTemplateFieldsTextAlignResponse2],
         pydantic.Field(alias="textAlign"),
@@ -2178,7 +2498,15 @@ class FieldUpdateTemplateFieldsFieldMetaNameResponse(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -2194,6 +2522,13 @@ class FieldUpdateTemplateFieldsFieldMetaNameResponse(BaseModel):
         return m
 
 
+class FieldUpdateTemplateFieldsOverflowResponse2(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldUpdateTemplateFieldsFieldMetaTypeInitials(str, Enum):
     INITIALS = "initials"
 
@@ -2204,6 +2539,11 @@ class FieldUpdateTemplateFieldsTextAlignResponse1(str, Enum):
     RIGHT = "right"
 
 
+class FieldUpdateTemplateFieldsFontFamilyResponse(str, Enum):
+    SANS_SERIF = "sans-serif"
+    HANDWRITING = "handwriting"
+
+
 class FieldUpdateTemplateFieldsFieldMetaInitialsResponseTypedDict(TypedDict):
     type: FieldUpdateTemplateFieldsFieldMetaTypeInitials
     label: NotRequired[str]
@@ -2211,7 +2551,9 @@ class FieldUpdateTemplateFieldsFieldMetaInitialsResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowResponse2]
     text_align: NotRequired[FieldUpdateTemplateFieldsTextAlignResponse1]
+    font_family: NotRequired[FieldUpdateTemplateFieldsFontFamilyResponse]
 
 
 class FieldUpdateTemplateFieldsFieldMetaInitialsResponse(BaseModel):
@@ -2227,15 +2569,31 @@ class FieldUpdateTemplateFieldsFieldMetaInitialsResponse(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowResponse2] = None
+
     text_align: Annotated[
         Optional[FieldUpdateTemplateFieldsTextAlignResponse1],
         pydantic.Field(alias="textAlign"),
     ] = None
 
+    font_family: Annotated[
+        Optional[FieldUpdateTemplateFieldsFontFamilyResponse],
+        pydantic.Field(alias="fontFamily"),
+    ] = None
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+                "fontFamily",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -2251,6 +2609,13 @@ class FieldUpdateTemplateFieldsFieldMetaInitialsResponse(BaseModel):
         return m
 
 
+class FieldUpdateTemplateFieldsOverflowResponse1(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldUpdateTemplateFieldsFieldMetaTypeSignature(str, Enum):
     SIGNATURE = "signature"
 
@@ -2262,6 +2627,7 @@ class FieldUpdateTemplateFieldsFieldMetaSignatureResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldUpdateTemplateFieldsOverflowResponse1]
 
 
 class FieldUpdateTemplateFieldsFieldMetaSignatureResponse(BaseModel):
@@ -2277,10 +2643,14 @@ class FieldUpdateTemplateFieldsFieldMetaSignatureResponse(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldUpdateTemplateFieldsOverflowResponse1] = (
+        FieldUpdateTemplateFieldsOverflowResponse1.AUTO
+    )
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize"]
+            ["label", "placeholder", "required", "readOnly", "fontSize", "overflow"]
         )
         serialized = handler(self)
         m = {}
@@ -2300,12 +2670,12 @@ FieldUpdateTemplateFieldsFieldMetaUnionTypedDict = TypeAliasType(
     "FieldUpdateTemplateFieldsFieldMetaUnionTypedDict",
     Union[
         FieldUpdateTemplateFieldsFieldMetaSignatureResponseTypedDict,
-        FieldUpdateTemplateFieldsFieldMetaInitialsResponseTypedDict,
         FieldUpdateTemplateFieldsFieldMetaNameResponseTypedDict,
         FieldUpdateTemplateFieldsFieldMetaEmailResponseTypedDict,
         FieldUpdateTemplateFieldsFieldMetaDateResponseTypedDict,
-        FieldUpdateTemplateFieldsFieldMetaRadioResponseTypedDict,
+        FieldUpdateTemplateFieldsFieldMetaInitialsResponseTypedDict,
         FieldUpdateTemplateFieldsFieldMetaDropdownResponseTypedDict,
+        FieldUpdateTemplateFieldsFieldMetaRadioResponseTypedDict,
         FieldUpdateTemplateFieldsFieldMetaCheckboxResponseTypedDict,
         FieldUpdateTemplateFieldsFieldMetaTextResponseTypedDict,
         FieldUpdateTemplateFieldsFieldMetaNumberResponseTypedDict,
@@ -2347,6 +2717,8 @@ class FieldUpdateTemplateFieldsFieldResponseTypedDict(TypedDict):
     custom_text: str
     inserted: bool
     field_meta: Nullable[FieldUpdateTemplateFieldsFieldMetaUnionTypedDict]
+    group_id: Nullable[str]
+    external_id: Nullable[str]
     document_id: NotRequired[Nullable[float]]
     template_id: NotRequired[Nullable[float]]
 
@@ -2383,6 +2755,10 @@ class FieldUpdateTemplateFieldsFieldResponse(BaseModel):
         pydantic.Field(alias="fieldMeta"),
     ]
 
+    group_id: Annotated[Nullable[str], pydantic.Field(alias="groupId")]
+
+    external_id: Annotated[Nullable[str], pydantic.Field(alias="externalId")]
+
     document_id: Annotated[
         OptionalNullable[float], pydantic.Field(alias="documentId")
     ] = UNSET
@@ -2394,7 +2770,9 @@ class FieldUpdateTemplateFieldsFieldResponse(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(["documentId", "templateId"])
-        nullable_fields = set(["fieldMeta", "documentId", "templateId"])
+        nullable_fields = set(
+            ["fieldMeta", "groupId", "externalId", "documentId", "templateId"]
+        )
         serialized = handler(self)
         m = {}
 

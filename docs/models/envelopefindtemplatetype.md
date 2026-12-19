@@ -3,7 +3,8 @@
 
 ## Values
 
-| Name      | Value     |
-| --------- | --------- |
-| `PUBLIC`  | PUBLIC    |
-| `PRIVATE` | PRIVATE   |
+| Name           | Value          |
+| -------------- | -------------- |
+| `PUBLIC`       | PUBLIC         |
+| `PRIVATE`      | PRIVATE        |
+| `ORGANISATION` | ORGANISATION   |

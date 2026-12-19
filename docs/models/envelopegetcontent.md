@@ -1,0 +1,12 @@
+# EnvelopeGetContent
+
+
+## Fields
+
+| Field                                                                          | Type                                                                           | Required                                                                       | Description                                                                    |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `id`                                                                           | *str*                                                                          | :heavy_check_mark:                                                             | N/A                                                                            |
+| `envelope_id`                                                                  | *str*                                                                          | :heavy_check_mark:                                                             | N/A                                                                            |
+| `envelope_item_id`                                                             | *str*                                                                          | :heavy_check_mark:                                                             | N/A                                                                            |
+| `content_meta`                                                                 | [models.EnvelopeGetContentMetaUnion](../models/envelopegetcontentmetaunion.md) | :heavy_check_mark:                                                             | N/A                                                                            |
+| `data_content_id`                                                              | *Nullable[str]*                                                                | :heavy_check_mark:                                                             | N/A                                                                            |
