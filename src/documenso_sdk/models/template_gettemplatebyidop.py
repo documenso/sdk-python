@@ -194,6 +194,7 @@ class TemplateGetTemplateByIDBadRequestError(DocumensoError):
 class TemplateGetTemplateByIDType(str, Enum):
     PUBLIC = "PUBLIC"
     PRIVATE = "PRIVATE"
+    ORGANISATION = "ORGANISATION"
 
 
 class TemplateGetTemplateByIDVisibility(str, Enum):
@@ -205,6 +206,7 @@ class TemplateGetTemplateByIDVisibility(str, Enum):
 class TemplateGetTemplateByIDGlobalAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class TemplateGetTemplateByIDGlobalActionAuth(str, Enum):
@@ -275,6 +277,8 @@ class TemplateGetTemplateByIDEmailSettingsTypedDict(TypedDict):
     document_completed: NotRequired[bool]
     document_deleted: NotRequired[bool]
     owner_document_completed: NotRequired[bool]
+    owner_recipient_expired: NotRequired[bool]
+    owner_document_created: NotRequired[bool]
 
 
 class TemplateGetTemplateByIDEmailSettings(BaseModel):
@@ -306,6 +310,14 @@ class TemplateGetTemplateByIDEmailSettings(BaseModel):
         Optional[bool], pydantic.Field(alias="ownerDocumentCompleted")
     ] = True
 
+    owner_recipient_expired: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerRecipientExpired")
+    ] = True
+
+    owner_document_created: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerDocumentCreated")
+    ] = True
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
@@ -317,6 +329,8 @@ class TemplateGetTemplateByIDEmailSettings(BaseModel):
                 "documentCompleted",
                 "documentDeleted",
                 "ownerDocumentCompleted",
+                "ownerRecipientExpired",
+                "ownerDocumentCreated",
             ]
         )
         serialized = handler(self)
@@ -502,6 +516,7 @@ class TemplateGetTemplateByIDSendStatus(str, Enum):
 class TemplateGetTemplateByIDAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class TemplateGetTemplateByIDActionAuth(str, Enum):
@@ -539,6 +554,8 @@ class TemplateGetTemplateByIDRecipientTypedDict(TypedDict):
     token: str
     document_deleted_at: Nullable[str]
     expired: Nullable[str]
+    expires_at: Nullable[str]
+    expiration_notified_at: Nullable[str]
     signed_at: Nullable[str]
     auth_options: Nullable[TemplateGetTemplateByIDRecipientAuthOptionsTypedDict]
     signing_order: Nullable[float]
@@ -578,6 +595,12 @@ class TemplateGetTemplateByIDRecipient(BaseModel):
 
     expired: Nullable[str]
 
+    expires_at: Annotated[Nullable[str], pydantic.Field(alias="expiresAt")]
+
+    expiration_notified_at: Annotated[
+        Nullable[str], pydantic.Field(alias="expirationNotifiedAt")
+    ]
+
     signed_at: Annotated[Nullable[str], pydantic.Field(alias="signedAt")]
 
     auth_options: Annotated[
@@ -604,6 +627,8 @@ class TemplateGetTemplateByIDRecipient(BaseModel):
             [
                 "documentDeletedAt",
                 "expired",
+                "expiresAt",
+                "expirationNotifiedAt",
                 "signedAt",
                 "authOptions",
                 "signingOrder",
@@ -648,6 +673,13 @@ class TemplateGetTemplateByIDFieldType(str, Enum):
     DROPDOWN = "DROPDOWN"
 
 
+class TemplateGetTemplateByIDOverflow10(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateGetTemplateByIDTypeDropdown(str, Enum):
     DROPDOWN = "dropdown"
 
@@ -667,6 +699,7 @@ class TemplateGetTemplateByIDFieldMetaDropdownTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetTemplateByIDOverflow10]
     values: NotRequired[List[TemplateGetTemplateByIDValue3TypedDict]]
     default_value: NotRequired[str]
 
@@ -684,6 +717,8 @@ class TemplateGetTemplateByIDFieldMetaDropdown(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateGetTemplateByIDOverflow10] = None
+
     values: Optional[List[TemplateGetTemplateByIDValue3]] = None
 
     default_value: Annotated[Optional[str], pydantic.Field(alias="defaultValue")] = None
@@ -697,6 +732,7 @@ class TemplateGetTemplateByIDFieldMetaDropdown(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "values",
                 "defaultValue",
             ]
@@ -713,6 +749,13 @@ class TemplateGetTemplateByIDFieldMetaDropdown(BaseModel):
                     m[k] = val
 
         return m
+
+
+class TemplateGetTemplateByIDOverflow9(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateGetTemplateByIDTypeCheckbox(str, Enum):
@@ -745,6 +788,8 @@ class TemplateGetTemplateByIDFieldMetaCheckboxTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetTemplateByIDOverflow9]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[TemplateGetTemplateByIDValue2TypedDict]]
     validation_rule: NotRequired[str]
     validation_length: NotRequired[float]
@@ -763,6 +808,12 @@ class TemplateGetTemplateByIDFieldMetaCheckbox(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[TemplateGetTemplateByIDOverflow9] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
 
     values: Optional[List[TemplateGetTemplateByIDValue2]] = None
 
@@ -787,24 +838,42 @@ class TemplateGetTemplateByIDFieldMetaCheckbox(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "validationRule",
                 "validationLength",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class TemplateGetTemplateByIDOverflow8(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateGetTemplateByIDTypeRadio(str, Enum):
@@ -837,6 +906,8 @@ class TemplateGetTemplateByIDFieldMetaRadioTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetTemplateByIDOverflow8]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[TemplateGetTemplateByIDValue1TypedDict]]
     direction: NotRequired[TemplateGetTemplateByIDDirection1]
 
@@ -854,6 +925,12 @@ class TemplateGetTemplateByIDFieldMetaRadio(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateGetTemplateByIDOverflow8] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
+
     values: Optional[List[TemplateGetTemplateByIDValue1]] = None
 
     direction: Optional[TemplateGetTemplateByIDDirection1] = (
@@ -869,22 +946,40 @@ class TemplateGetTemplateByIDFieldMetaRadio(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class TemplateGetTemplateByIDOverflow7(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateGetTemplateByIDTypeNumber(str, Enum):
@@ -910,6 +1005,7 @@ class TemplateGetTemplateByIDFieldMetaNumberTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetTemplateByIDOverflow7]
     number_format: NotRequired[Nullable[str]]
     value: NotRequired[str]
     min_value: NotRequired[Nullable[float]]
@@ -932,6 +1028,8 @@ class TemplateGetTemplateByIDFieldMetaNumber(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[TemplateGetTemplateByIDOverflow7] = None
 
     number_format: Annotated[
         OptionalNullable[str], pydantic.Field(alias="numberFormat")
@@ -973,6 +1071,7 @@ class TemplateGetTemplateByIDFieldMetaNumber(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "numberFormat",
                 "value",
                 "minValue",
@@ -1015,6 +1114,13 @@ class TemplateGetTemplateByIDFieldMetaNumber(BaseModel):
         return m
 
 
+class TemplateGetTemplateByIDOverflow6(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateGetTemplateByIDTypeText(str, Enum):
     TEXT = "text"
 
@@ -1038,6 +1144,7 @@ class TemplateGetTemplateByIDFieldMetaTextTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetTemplateByIDOverflow6]
     text: NotRequired[str]
     character_limit: NotRequired[float]
     text_align: NotRequired[TemplateGetTemplateByIDTextAlign5]
@@ -1058,6 +1165,8 @@ class TemplateGetTemplateByIDFieldMetaText(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[TemplateGetTemplateByIDOverflow6] = None
 
     text: Optional[str] = None
 
@@ -1091,6 +1200,7 @@ class TemplateGetTemplateByIDFieldMetaText(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "text",
                 "characterLimit",
                 "textAlign",
@@ -1122,6 +1232,13 @@ class TemplateGetTemplateByIDFieldMetaText(BaseModel):
         return m
 
 
+class TemplateGetTemplateByIDOverflow5(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateGetTemplateByIDTypeDate(str, Enum):
     DATE = "date"
 
@@ -1139,6 +1256,7 @@ class TemplateGetTemplateByIDFieldMetaDateTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetTemplateByIDOverflow5]
     text_align: NotRequired[TemplateGetTemplateByIDTextAlign4]
 
 
@@ -1155,6 +1273,10 @@ class TemplateGetTemplateByIDFieldMetaDate(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateGetTemplateByIDOverflow5] = (
+        TemplateGetTemplateByIDOverflow5.AUTO
+    )
+
     text_align: Annotated[
         Optional[TemplateGetTemplateByIDTextAlign4], pydantic.Field(alias="textAlign")
     ] = None
@@ -1162,7 +1284,15 @@ class TemplateGetTemplateByIDFieldMetaDate(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1176,6 +1306,13 @@ class TemplateGetTemplateByIDFieldMetaDate(BaseModel):
                     m[k] = val
 
         return m
+
+
+class TemplateGetTemplateByIDOverflow4(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateGetTemplateByIDTypeEmail(str, Enum):
@@ -1195,6 +1332,7 @@ class TemplateGetTemplateByIDFieldMetaEmailTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetTemplateByIDOverflow4]
     text_align: NotRequired[TemplateGetTemplateByIDTextAlign3]
 
 
@@ -1211,6 +1349,10 @@ class TemplateGetTemplateByIDFieldMetaEmail(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateGetTemplateByIDOverflow4] = (
+        TemplateGetTemplateByIDOverflow4.AUTO
+    )
+
     text_align: Annotated[
         Optional[TemplateGetTemplateByIDTextAlign3], pydantic.Field(alias="textAlign")
     ] = None
@@ -1218,7 +1360,15 @@ class TemplateGetTemplateByIDFieldMetaEmail(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1232,6 +1382,13 @@ class TemplateGetTemplateByIDFieldMetaEmail(BaseModel):
                     m[k] = val
 
         return m
+
+
+class TemplateGetTemplateByIDOverflow3(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateGetTemplateByIDTypeName(str, Enum):
@@ -1251,6 +1408,7 @@ class TemplateGetTemplateByIDFieldMetaNameTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetTemplateByIDOverflow3]
     text_align: NotRequired[TemplateGetTemplateByIDTextAlign2]
 
 
@@ -1267,6 +1425,8 @@ class TemplateGetTemplateByIDFieldMetaName(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateGetTemplateByIDOverflow3] = None
+
     text_align: Annotated[
         Optional[TemplateGetTemplateByIDTextAlign2], pydantic.Field(alias="textAlign")
     ] = None
@@ -1274,7 +1434,15 @@ class TemplateGetTemplateByIDFieldMetaName(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1290,6 +1458,13 @@ class TemplateGetTemplateByIDFieldMetaName(BaseModel):
         return m
 
 
+class TemplateGetTemplateByIDOverflow2(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateGetTemplateByIDTypeInitials(str, Enum):
     INITIALS = "initials"
 
@@ -1300,6 +1475,11 @@ class TemplateGetTemplateByIDTextAlign1(str, Enum):
     RIGHT = "right"
 
 
+class TemplateGetTemplateByIDFontFamily(str, Enum):
+    SANS_SERIF = "sans-serif"
+    HANDWRITING = "handwriting"
+
+
 class TemplateGetTemplateByIDFieldMetaInitialsTypedDict(TypedDict):
     type: TemplateGetTemplateByIDTypeInitials
     label: NotRequired[str]
@@ -1307,7 +1487,9 @@ class TemplateGetTemplateByIDFieldMetaInitialsTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetTemplateByIDOverflow2]
     text_align: NotRequired[TemplateGetTemplateByIDTextAlign1]
+    font_family: NotRequired[TemplateGetTemplateByIDFontFamily]
 
 
 class TemplateGetTemplateByIDFieldMetaInitials(BaseModel):
@@ -1323,14 +1505,29 @@ class TemplateGetTemplateByIDFieldMetaInitials(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateGetTemplateByIDOverflow2] = None
+
     text_align: Annotated[
         Optional[TemplateGetTemplateByIDTextAlign1], pydantic.Field(alias="textAlign")
+    ] = None
+
+    font_family: Annotated[
+        Optional[TemplateGetTemplateByIDFontFamily], pydantic.Field(alias="fontFamily")
     ] = None
 
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+                "fontFamily",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1346,6 +1543,13 @@ class TemplateGetTemplateByIDFieldMetaInitials(BaseModel):
         return m
 
 
+class TemplateGetTemplateByIDOverflow1(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateGetTemplateByIDTypeSignature(str, Enum):
     SIGNATURE = "signature"
 
@@ -1357,6 +1561,7 @@ class TemplateGetTemplateByIDFieldMetaSignatureTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetTemplateByIDOverflow1]
 
 
 class TemplateGetTemplateByIDFieldMetaSignature(BaseModel):
@@ -1372,10 +1577,14 @@ class TemplateGetTemplateByIDFieldMetaSignature(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateGetTemplateByIDOverflow1] = (
+        TemplateGetTemplateByIDOverflow1.AUTO
+    )
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize"]
+            ["label", "placeholder", "required", "readOnly", "fontSize", "overflow"]
         )
         serialized = handler(self)
         m = {}
@@ -1395,12 +1604,12 @@ TemplateGetTemplateByIDFieldMetaUnionTypedDict = TypeAliasType(
     "TemplateGetTemplateByIDFieldMetaUnionTypedDict",
     Union[
         TemplateGetTemplateByIDFieldMetaSignatureTypedDict,
-        TemplateGetTemplateByIDFieldMetaInitialsTypedDict,
         TemplateGetTemplateByIDFieldMetaNameTypedDict,
         TemplateGetTemplateByIDFieldMetaEmailTypedDict,
         TemplateGetTemplateByIDFieldMetaDateTypedDict,
-        TemplateGetTemplateByIDFieldMetaRadioTypedDict,
+        TemplateGetTemplateByIDFieldMetaInitialsTypedDict,
         TemplateGetTemplateByIDFieldMetaDropdownTypedDict,
+        TemplateGetTemplateByIDFieldMetaRadioTypedDict,
         TemplateGetTemplateByIDFieldMetaCheckboxTypedDict,
         TemplateGetTemplateByIDFieldMetaTextTypedDict,
         TemplateGetTemplateByIDFieldMetaNumberTypedDict,
@@ -1440,6 +1649,8 @@ class TemplateGetTemplateByIDFieldTypedDict(TypedDict):
     custom_text: str
     inserted: bool
     field_meta: Nullable[TemplateGetTemplateByIDFieldMetaUnionTypedDict]
+    group_id: Nullable[str]
+    external_id: Nullable[str]
     document_id: NotRequired[Nullable[float]]
     template_id: NotRequired[Nullable[float]]
 
@@ -1476,6 +1687,10 @@ class TemplateGetTemplateByIDField(BaseModel):
         pydantic.Field(alias="fieldMeta"),
     ]
 
+    group_id: Annotated[Nullable[str], pydantic.Field(alias="groupId")]
+
+    external_id: Annotated[Nullable[str], pydantic.Field(alias="externalId")]
+
     document_id: Annotated[
         OptionalNullable[float], pydantic.Field(alias="documentId")
     ] = UNSET
@@ -1487,7 +1702,9 @@ class TemplateGetTemplateByIDField(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(["documentId", "templateId"])
-        nullable_fields = set(["fieldMeta", "documentId", "templateId"])
+        nullable_fields = set(
+            ["fieldMeta", "groupId", "externalId", "documentId", "templateId"]
+        )
         serialized = handler(self)
         m = {}
 

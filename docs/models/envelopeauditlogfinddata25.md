@@ -3,7 +3,9 @@
 
 ## Fields
 
-| Field              | Type               | Required           | Description        |
-| ------------------ | ------------------ | ------------------ | ------------------ |
-| `from_`            | *str*              | :heavy_check_mark: | N/A                |
-| `to`               | *str*              | :heavy_check_mark: | N/A                |
+| Field                                            | Type                                             | Required                                         | Description                                      |
+| ------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------ |
+| `recipient_email`                                | *str*                                            | :heavy_check_mark:                               | N/A                                              |
+| `recipient_name`                                 | *str*                                            | :heavy_check_mark:                               | N/A                                              |
+| `recipient_id`                                   | *float*                                          | :heavy_check_mark:                               | N/A                                              |
+| `method`                                         | [Optional[models.Method2]](../models/method2.md) | :heavy_minus_sign:                               | N/A                                              |

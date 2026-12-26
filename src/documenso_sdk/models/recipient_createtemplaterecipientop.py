@@ -29,6 +29,7 @@ class RecipientCreateTemplateRecipientRoleRequest(str, Enum):
 class RecipientCreateTemplateRecipientAccessAuthRequest(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class RecipientCreateTemplateRecipientActionAuthRequest(str, Enum):
@@ -43,7 +44,7 @@ class RecipientCreateTemplateRecipientRecipientTypedDict(TypedDict):
     email: str
     name: str
     role: RecipientCreateTemplateRecipientRoleRequest
-    signing_order: NotRequired[float]
+    signing_order: NotRequired[int]
     access_auth: NotRequired[List[RecipientCreateTemplateRecipientAccessAuthRequest]]
     action_auth: NotRequired[List[RecipientCreateTemplateRecipientActionAuthRequest]]
 
@@ -55,9 +56,7 @@ class RecipientCreateTemplateRecipientRecipient(BaseModel):
 
     role: RecipientCreateTemplateRecipientRoleRequest
 
-    signing_order: Annotated[Optional[float], pydantic.Field(alias="signingOrder")] = (
-        None
-    )
+    signing_order: Annotated[Optional[int], pydantic.Field(alias="signingOrder")] = None
 
     access_auth: Annotated[
         Optional[List[RecipientCreateTemplateRecipientAccessAuthRequest]],
@@ -254,6 +253,7 @@ class RecipientCreateTemplateRecipientSendStatus(str, Enum):
 class RecipientCreateTemplateRecipientAuthOptionsAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class RecipientCreateTemplateRecipientAuthOptionsActionAuth(str, Enum):
@@ -295,6 +295,8 @@ class RecipientCreateTemplateRecipientResponseTypedDict(TypedDict):
     token: str
     document_deleted_at: Nullable[str]
     expired: Nullable[str]
+    expires_at: Nullable[str]
+    expiration_notified_at: Nullable[str]
     signed_at: Nullable[str]
     auth_options: Nullable[RecipientCreateTemplateRecipientAuthOptionsTypedDict]
     signing_order: Nullable[float]
@@ -337,6 +339,12 @@ class RecipientCreateTemplateRecipientResponse(BaseModel):
 
     expired: Nullable[str]
 
+    expires_at: Annotated[Nullable[str], pydantic.Field(alias="expiresAt")]
+
+    expiration_notified_at: Annotated[
+        Nullable[str], pydantic.Field(alias="expirationNotifiedAt")
+    ]
+
     signed_at: Annotated[Nullable[str], pydantic.Field(alias="signedAt")]
 
     auth_options: Annotated[
@@ -363,6 +371,8 @@ class RecipientCreateTemplateRecipientResponse(BaseModel):
             [
                 "documentDeletedAt",
                 "expired",
+                "expiresAt",
+                "expirationNotifiedAt",
                 "signedAt",
                 "authOptions",
                 "signingOrder",

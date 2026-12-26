@@ -235,8 +235,8 @@ class EnvelopesFields(BaseSDK):
         *,
         envelope_id: str,
         data: Union[
-            List[models.EnvelopeFieldCreateManyDataUnion],
-            List[models.EnvelopeFieldCreateManyDataUnionTypedDict],
+            List[models.EnvelopeFieldCreateManyDataUnion1],
+            List[models.EnvelopeFieldCreateManyDataUnion1TypedDict],
         ],
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
@@ -267,7 +267,7 @@ class EnvelopesFields(BaseSDK):
         request = models.EnvelopeFieldCreateManyRequest(
             envelope_id=envelope_id,
             data=utils.get_pydantic_model(
-                data, List[models.EnvelopeFieldCreateManyDataUnion]
+                data, List[models.EnvelopeFieldCreateManyDataUnion1]
             ),
         )
 
@@ -357,8 +357,8 @@ class EnvelopesFields(BaseSDK):
         *,
         envelope_id: str,
         data: Union[
-            List[models.EnvelopeFieldCreateManyDataUnion],
-            List[models.EnvelopeFieldCreateManyDataUnionTypedDict],
+            List[models.EnvelopeFieldCreateManyDataUnion1],
+            List[models.EnvelopeFieldCreateManyDataUnion1TypedDict],
         ],
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
@@ -389,7 +389,7 @@ class EnvelopesFields(BaseSDK):
         request = models.EnvelopeFieldCreateManyRequest(
             envelope_id=envelope_id,
             data=utils.get_pydantic_model(
-                data, List[models.EnvelopeFieldCreateManyDataUnion]
+                data, List[models.EnvelopeFieldCreateManyDataUnion1]
             ),
         )
 
