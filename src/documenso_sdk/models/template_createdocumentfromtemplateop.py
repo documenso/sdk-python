@@ -335,12 +335,15 @@ class TemplateCreateDocumentFromTemplateDateFormat(str, Enum):
     YYYY_M_MDD_HH_MM_A = "yyyy-MM-dd hh:mm a"
     YYYY_M_MDD = "yyyy-MM-dd"
     DD_MM_SLASH_YYYY = "dd/MM/yyyy"
+    DD_MM_DASH_YYYY = "dd-MM-yyyy"
     MM_DD_SLASH_YYYY = "MM/dd/yyyy"
     YY_M_MDD = "yy-MM-dd"
     MMMM_DD_COMMA_YYYY = "MMMM dd, yyyy"
     EEEE_MMMM_DD_COMMA_YYYY = "EEEE, MMMM dd, yyyy"
     DD_MM_SLASH_YYYY_HH_MM_A = "dd/MM/yyyy hh:mm a"
     DD_MM_SLASH_YYYY_H_HMM = "dd/MM/yyyy HH:mm"
+    DD_MM_DASH_YYYY_HH_MM_A = "dd-MM-yyyy hh:mm a"
+    DD_MM_DASH_YYYY_H_HMM = "dd-MM-yyyy HH:mm"
     MM_DD_SLASH_YYYY_HH_MM_A = "MM/dd/yyyy hh:mm a"
     MM_DD_SLASH_YYYY_H_HMM = "MM/dd/yyyy HH:mm"
     DD_DOT_MM_DOT_YYYY = "dd.MM.yyyy"
@@ -369,6 +372,8 @@ class TemplateCreateDocumentFromTemplateOverrideEmailSettingsTypedDict(TypedDict
     document_completed: NotRequired[bool]
     document_deleted: NotRequired[bool]
     owner_document_completed: NotRequired[bool]
+    owner_recipient_expired: NotRequired[bool]
+    owner_document_created: NotRequired[bool]
 
 
 class TemplateCreateDocumentFromTemplateOverrideEmailSettings(BaseModel):
@@ -400,6 +405,14 @@ class TemplateCreateDocumentFromTemplateOverrideEmailSettings(BaseModel):
         Optional[bool], pydantic.Field(alias="ownerDocumentCompleted")
     ] = True
 
+    owner_recipient_expired: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerRecipientExpired")
+    ] = True
+
+    owner_document_created: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerDocumentCreated")
+    ] = True
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
@@ -411,6 +424,8 @@ class TemplateCreateDocumentFromTemplateOverrideEmailSettings(BaseModel):
                 "documentCompleted",
                 "documentDeleted",
                 "ownerDocumentCompleted",
+                "ownerRecipientExpired",
+                "ownerDocumentCreated",
             ]
         )
         serialized = handler(self)
@@ -441,6 +456,54 @@ class TemplateCreateDocumentFromTemplateLanguage(str, Enum):
     ZH = "zh"
 
 
+class TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodOverride2TypedDict(
+    TypedDict
+):
+    disabled: bool
+
+
+class TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodOverride2(BaseModel):
+    disabled: bool
+
+
+class TemplateCreateDocumentFromTemplateOverrideUnit(str, Enum):
+    DAY = "day"
+    WEEK = "week"
+    MONTH = "month"
+    YEAR = "year"
+
+
+class TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodOverride1TypedDict(
+    TypedDict
+):
+    unit: TemplateCreateDocumentFromTemplateOverrideUnit
+    amount: int
+
+
+class TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodOverride1(BaseModel):
+    unit: TemplateCreateDocumentFromTemplateOverrideUnit
+
+    amount: int
+
+
+TemplateCreateDocumentFromTemplateOverrideEnvelopeExpirationPeriodUnionTypedDict = TypeAliasType(
+    "TemplateCreateDocumentFromTemplateOverrideEnvelopeExpirationPeriodUnionTypedDict",
+    Union[
+        TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodOverride2TypedDict,
+        TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodOverride1TypedDict,
+    ],
+)
+
+
+TemplateCreateDocumentFromTemplateOverrideEnvelopeExpirationPeriodUnion = TypeAliasType(
+    "TemplateCreateDocumentFromTemplateOverrideEnvelopeExpirationPeriodUnion",
+    Union[
+        TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodOverride2,
+        TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodOverride1,
+    ],
+)
+
+
 class TemplateCreateDocumentFromTemplateOverrideTypedDict(TypedDict):
     title: NotRequired[str]
     subject: NotRequired[str]
@@ -459,6 +522,11 @@ class TemplateCreateDocumentFromTemplateOverrideTypedDict(TypedDict):
     upload_signature_enabled: NotRequired[bool]
     draw_signature_enabled: NotRequired[bool]
     allow_dictate_next_signer: NotRequired[bool]
+    envelope_expiration_period: NotRequired[
+        Nullable[
+            TemplateCreateDocumentFromTemplateOverrideEnvelopeExpirationPeriodUnionTypedDict
+        ]
+    ]
 
 
 class TemplateCreateDocumentFromTemplateOverride(BaseModel):
@@ -505,6 +573,13 @@ class TemplateCreateDocumentFromTemplateOverride(BaseModel):
         Optional[bool], pydantic.Field(alias="allowDictateNextSigner")
     ] = None
 
+    envelope_expiration_period: Annotated[
+        OptionalNullable[
+            TemplateCreateDocumentFromTemplateOverrideEnvelopeExpirationPeriodUnion
+        ],
+        pydantic.Field(alias="envelopeExpirationPeriod"),
+    ] = UNSET
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
@@ -522,17 +597,27 @@ class TemplateCreateDocumentFromTemplateOverride(BaseModel):
                 "uploadSignatureEnabled",
                 "drawSignatureEnabled",
                 "allowDictateNextSigner",
+                "envelopeExpirationPeriod",
             ]
         )
+        nullable_fields = set(["envelopeExpirationPeriod"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -590,6 +675,7 @@ class TemplateCreateDocumentFromTemplateRequestTypedDict(TypedDict):
     recipients: List[TemplateCreateDocumentFromTemplateRecipientRequestTypedDict]
     external_id: NotRequired[str]
     distribute_document: NotRequired[bool]
+    include_contents: NotRequired[bool]
     custom_document_data_id: NotRequired[str]
     custom_document_data: NotRequired[
         List[TemplateCreateDocumentFromTemplateCustomDocumentDatumTypedDict]
@@ -616,6 +702,10 @@ class TemplateCreateDocumentFromTemplateRequest(BaseModel):
 
     distribute_document: Annotated[
         Optional[bool], pydantic.Field(alias="distributeDocument")
+    ] = None
+
+    include_contents: Annotated[
+        Optional[bool], pydantic.Field(alias="includeContents")
     ] = None
 
     custom_document_data_id: Annotated[
@@ -649,6 +739,7 @@ class TemplateCreateDocumentFromTemplateRequest(BaseModel):
             [
                 "externalId",
                 "distributeDocument",
+                "includeContents",
                 "customDocumentDataId",
                 "customDocumentData",
                 "folderId",
@@ -813,6 +904,7 @@ class TemplateCreateDocumentFromTemplateStatus(str, Enum):
     PENDING = "PENDING"
     COMPLETED = "COMPLETED"
     REJECTED = "REJECTED"
+    CANCELLED = "CANCELLED"
 
 
 class TemplateCreateDocumentFromTemplateSource(str, Enum):
@@ -824,6 +916,7 @@ class TemplateCreateDocumentFromTemplateSource(str, Enum):
 class TemplateCreateDocumentFromTemplateGlobalAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class TemplateCreateDocumentFromTemplateGlobalActionAuth(str, Enum):
@@ -905,6 +998,8 @@ class TemplateCreateDocumentFromTemplateDocumentMetaEmailSettingsTypedDict(Typed
     document_completed: NotRequired[bool]
     document_deleted: NotRequired[bool]
     owner_document_completed: NotRequired[bool]
+    owner_recipient_expired: NotRequired[bool]
+    owner_document_created: NotRequired[bool]
 
 
 class TemplateCreateDocumentFromTemplateDocumentMetaEmailSettings(BaseModel):
@@ -936,6 +1031,14 @@ class TemplateCreateDocumentFromTemplateDocumentMetaEmailSettings(BaseModel):
         Optional[bool], pydantic.Field(alias="ownerDocumentCompleted")
     ] = True
 
+    owner_recipient_expired: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerRecipientExpired")
+    ] = True
+
+    owner_document_created: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerDocumentCreated")
+    ] = True
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
@@ -947,6 +1050,8 @@ class TemplateCreateDocumentFromTemplateDocumentMetaEmailSettings(BaseModel):
                 "documentCompleted",
                 "documentDeleted",
                 "ownerDocumentCompleted",
+                "ownerRecipientExpired",
+                "ownerDocumentCreated",
             ]
         )
         serialized = handler(self)
@@ -961,6 +1066,157 @@ class TemplateCreateDocumentFromTemplateDocumentMetaEmailSettings(BaseModel):
                     m[k] = val
 
         return m
+
+
+class TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodResponse2TypedDict(
+    TypedDict
+):
+    disabled: bool
+
+
+class TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodResponse2(BaseModel):
+    disabled: bool
+
+
+class TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodUnitResponse(str, Enum):
+    DAY = "day"
+    WEEK = "week"
+    MONTH = "month"
+    YEAR = "year"
+
+
+class TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodResponse1TypedDict(
+    TypedDict
+):
+    unit: TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodUnitResponse
+    amount: int
+
+
+class TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodResponse1(BaseModel):
+    unit: TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodUnitResponse
+
+    amount: int
+
+
+class TemplateCreateDocumentFromTemplateSendAfter2TypedDict(TypedDict):
+    disabled: bool
+
+
+class TemplateCreateDocumentFromTemplateSendAfter2(BaseModel):
+    disabled: bool
+
+
+TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodResponseUnionTypedDict = TypeAliasType(
+    "TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodResponseUnionTypedDict",
+    Union[
+        TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodResponse2TypedDict,
+        TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodResponse1TypedDict,
+    ],
+)
+
+
+TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodResponseUnion = TypeAliasType(
+    "TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodResponseUnion",
+    Union[
+        TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodResponse2,
+        TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodResponse1,
+    ],
+)
+
+
+class TemplateCreateDocumentFromTemplateSendAfterUnit(str, Enum):
+    DAY = "day"
+    WEEK = "week"
+    MONTH = "month"
+
+
+class TemplateCreateDocumentFromTemplateSendAfter1TypedDict(TypedDict):
+    unit: TemplateCreateDocumentFromTemplateSendAfterUnit
+    amount: int
+
+
+class TemplateCreateDocumentFromTemplateSendAfter1(BaseModel):
+    unit: TemplateCreateDocumentFromTemplateSendAfterUnit
+
+    amount: int
+
+
+class TemplateCreateDocumentFromTemplateRepeatEvery2TypedDict(TypedDict):
+    disabled: bool
+
+
+class TemplateCreateDocumentFromTemplateRepeatEvery2(BaseModel):
+    disabled: bool
+
+
+TemplateCreateDocumentFromTemplateSendAfterUnionTypedDict = TypeAliasType(
+    "TemplateCreateDocumentFromTemplateSendAfterUnionTypedDict",
+    Union[
+        TemplateCreateDocumentFromTemplateSendAfter2TypedDict,
+        TemplateCreateDocumentFromTemplateSendAfter1TypedDict,
+    ],
+)
+
+
+TemplateCreateDocumentFromTemplateSendAfterUnion = TypeAliasType(
+    "TemplateCreateDocumentFromTemplateSendAfterUnion",
+    Union[
+        TemplateCreateDocumentFromTemplateSendAfter2,
+        TemplateCreateDocumentFromTemplateSendAfter1,
+    ],
+)
+
+
+class TemplateCreateDocumentFromTemplateRepeatEveryUnit(str, Enum):
+    DAY = "day"
+    WEEK = "week"
+    MONTH = "month"
+
+
+class TemplateCreateDocumentFromTemplateRepeatEvery1TypedDict(TypedDict):
+    unit: TemplateCreateDocumentFromTemplateRepeatEveryUnit
+    amount: int
+
+
+class TemplateCreateDocumentFromTemplateRepeatEvery1(BaseModel):
+    unit: TemplateCreateDocumentFromTemplateRepeatEveryUnit
+
+    amount: int
+
+
+TemplateCreateDocumentFromTemplateRepeatEveryUnionTypedDict = TypeAliasType(
+    "TemplateCreateDocumentFromTemplateRepeatEveryUnionTypedDict",
+    Union[
+        TemplateCreateDocumentFromTemplateRepeatEvery2TypedDict,
+        TemplateCreateDocumentFromTemplateRepeatEvery1TypedDict,
+    ],
+)
+
+
+TemplateCreateDocumentFromTemplateRepeatEveryUnion = TypeAliasType(
+    "TemplateCreateDocumentFromTemplateRepeatEveryUnion",
+    Union[
+        TemplateCreateDocumentFromTemplateRepeatEvery2,
+        TemplateCreateDocumentFromTemplateRepeatEvery1,
+    ],
+)
+
+
+class TemplateCreateDocumentFromTemplateReminderSettingsTypedDict(TypedDict):
+    send_after: TemplateCreateDocumentFromTemplateSendAfterUnionTypedDict
+    repeat_every: TemplateCreateDocumentFromTemplateRepeatEveryUnionTypedDict
+
+
+class TemplateCreateDocumentFromTemplateReminderSettings(BaseModel):
+    send_after: Annotated[
+        TemplateCreateDocumentFromTemplateSendAfterUnion,
+        pydantic.Field(alias="sendAfter"),
+    ]
+
+    repeat_every: Annotated[
+        TemplateCreateDocumentFromTemplateRepeatEveryUnion,
+        pydantic.Field(alias="repeatEvery"),
+    ]
 
 
 class TemplateCreateDocumentFromTemplateDocumentMetaTypedDict(TypedDict):
@@ -984,6 +1240,12 @@ class TemplateCreateDocumentFromTemplateDocumentMetaTypedDict(TypedDict):
     ]
     email_id: Nullable[str]
     email_reply_to: Nullable[str]
+    envelope_expiration_period: Nullable[
+        TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodResponseUnionTypedDict
+    ]
+    reminder_settings: Nullable[
+        TemplateCreateDocumentFromTemplateReminderSettingsTypedDict
+    ]
     password: NotRequired[Nullable[str]]
     document_id: NotRequired[float]
 
@@ -1038,6 +1300,18 @@ class TemplateCreateDocumentFromTemplateDocumentMeta(BaseModel):
 
     email_reply_to: Annotated[Nullable[str], pydantic.Field(alias="emailReplyTo")]
 
+    envelope_expiration_period: Annotated[
+        Nullable[
+            TemplateCreateDocumentFromTemplateEnvelopeExpirationPeriodResponseUnion
+        ],
+        pydantic.Field(alias="envelopeExpirationPeriod"),
+    ]
+
+    reminder_settings: Annotated[
+        Nullable[TemplateCreateDocumentFromTemplateReminderSettings],
+        pydantic.Field(alias="reminderSettings"),
+    ]
+
     password: OptionalNullable[str] = None
 
     document_id: Annotated[Optional[float], pydantic.Field(alias="documentId")] = -1
@@ -1055,6 +1329,8 @@ class TemplateCreateDocumentFromTemplateDocumentMeta(BaseModel):
                 "emailSettings",
                 "emailId",
                 "emailReplyTo",
+                "envelopeExpirationPeriod",
+                "reminderSettings",
                 "password",
             ]
         )
@@ -1182,6 +1458,7 @@ class TemplateCreateDocumentFromTemplateSendStatus(str, Enum):
 class TemplateCreateDocumentFromTemplateAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class TemplateCreateDocumentFromTemplateActionAuth(str, Enum):
@@ -1221,6 +1498,8 @@ class TemplateCreateDocumentFromTemplateRecipientResponseTypedDict(TypedDict):
     token: str
     document_deleted_at: Nullable[str]
     expired: Nullable[str]
+    expires_at: Nullable[str]
+    expiration_notified_at: Nullable[str]
     signed_at: Nullable[str]
     auth_options: Nullable[
         TemplateCreateDocumentFromTemplateRecipientAuthOptionsTypedDict
@@ -1263,6 +1542,12 @@ class TemplateCreateDocumentFromTemplateRecipientResponse(BaseModel):
 
     expired: Nullable[str]
 
+    expires_at: Annotated[Nullable[str], pydantic.Field(alias="expiresAt")]
+
+    expiration_notified_at: Annotated[
+        Nullable[str], pydantic.Field(alias="expirationNotifiedAt")
+    ]
+
     signed_at: Annotated[Nullable[str], pydantic.Field(alias="signedAt")]
 
     auth_options: Annotated[
@@ -1289,6 +1574,8 @@ class TemplateCreateDocumentFromTemplateRecipientResponse(BaseModel):
             [
                 "documentDeletedAt",
                 "expired",
+                "expiresAt",
+                "expirationNotifiedAt",
                 "signedAt",
                 "authOptions",
                 "signingOrder",
@@ -1333,6 +1620,13 @@ class TemplateCreateDocumentFromTemplateFieldType(str, Enum):
     DROPDOWN = "DROPDOWN"
 
 
+class TemplateCreateDocumentFromTemplateOverflow10(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateCreateDocumentFromTemplateFieldMetaTypeDropdown(str, Enum):
     DROPDOWN = "dropdown"
 
@@ -1352,6 +1646,7 @@ class TemplateCreateDocumentFromTemplateFieldMetaDropdownTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateDocumentFromTemplateOverflow10]
     values: NotRequired[List[TemplateCreateDocumentFromTemplateValue3TypedDict]]
     default_value: NotRequired[str]
 
@@ -1369,6 +1664,8 @@ class TemplateCreateDocumentFromTemplateFieldMetaDropdown(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateCreateDocumentFromTemplateOverflow10] = None
+
     values: Optional[List[TemplateCreateDocumentFromTemplateValue3]] = None
 
     default_value: Annotated[Optional[str], pydantic.Field(alias="defaultValue")] = None
@@ -1382,6 +1679,7 @@ class TemplateCreateDocumentFromTemplateFieldMetaDropdown(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "values",
                 "defaultValue",
             ]
@@ -1398,6 +1696,13 @@ class TemplateCreateDocumentFromTemplateFieldMetaDropdown(BaseModel):
                     m[k] = val
 
         return m
+
+
+class TemplateCreateDocumentFromTemplateOverflow9(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateCreateDocumentFromTemplateFieldMetaTypeCheckbox(str, Enum):
@@ -1430,6 +1735,8 @@ class TemplateCreateDocumentFromTemplateFieldMetaCheckboxTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateDocumentFromTemplateOverflow9]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[TemplateCreateDocumentFromTemplateValue2TypedDict]]
     validation_rule: NotRequired[str]
     validation_length: NotRequired[float]
@@ -1448,6 +1755,12 @@ class TemplateCreateDocumentFromTemplateFieldMetaCheckbox(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[TemplateCreateDocumentFromTemplateOverflow9] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
 
     values: Optional[List[TemplateCreateDocumentFromTemplateValue2]] = None
 
@@ -1472,24 +1785,42 @@ class TemplateCreateDocumentFromTemplateFieldMetaCheckbox(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "validationRule",
                 "validationLength",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class TemplateCreateDocumentFromTemplateOverflow8(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateCreateDocumentFromTemplateFieldMetaTypeRadio(str, Enum):
@@ -1522,6 +1853,8 @@ class TemplateCreateDocumentFromTemplateFieldMetaRadioTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateDocumentFromTemplateOverflow8]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[TemplateCreateDocumentFromTemplateValue1TypedDict]]
     direction: NotRequired[TemplateCreateDocumentFromTemplateDirection1]
 
@@ -1539,6 +1872,12 @@ class TemplateCreateDocumentFromTemplateFieldMetaRadio(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateCreateDocumentFromTemplateOverflow8] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
+
     values: Optional[List[TemplateCreateDocumentFromTemplateValue1]] = None
 
     direction: Optional[TemplateCreateDocumentFromTemplateDirection1] = (
@@ -1554,22 +1893,40 @@ class TemplateCreateDocumentFromTemplateFieldMetaRadio(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class TemplateCreateDocumentFromTemplateOverflow7(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateCreateDocumentFromTemplateFieldMetaTypeNumber(str, Enum):
@@ -1595,6 +1952,7 @@ class TemplateCreateDocumentFromTemplateFieldMetaNumberTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateDocumentFromTemplateOverflow7]
     number_format: NotRequired[Nullable[str]]
     value: NotRequired[str]
     min_value: NotRequired[Nullable[float]]
@@ -1619,6 +1977,8 @@ class TemplateCreateDocumentFromTemplateFieldMetaNumber(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[TemplateCreateDocumentFromTemplateOverflow7] = None
 
     number_format: Annotated[
         OptionalNullable[str], pydantic.Field(alias="numberFormat")
@@ -1661,6 +2021,7 @@ class TemplateCreateDocumentFromTemplateFieldMetaNumber(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "numberFormat",
                 "value",
                 "minValue",
@@ -1703,6 +2064,13 @@ class TemplateCreateDocumentFromTemplateFieldMetaNumber(BaseModel):
         return m
 
 
+class TemplateCreateDocumentFromTemplateOverflow6(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateCreateDocumentFromTemplateFieldMetaTypeText(str, Enum):
     TEXT = "text"
 
@@ -1726,6 +2094,7 @@ class TemplateCreateDocumentFromTemplateFieldMetaTextTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateDocumentFromTemplateOverflow6]
     text: NotRequired[str]
     character_limit: NotRequired[float]
     text_align: NotRequired[TemplateCreateDocumentFromTemplateTextAlign5]
@@ -1748,6 +2117,8 @@ class TemplateCreateDocumentFromTemplateFieldMetaText(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[TemplateCreateDocumentFromTemplateOverflow6] = None
 
     text: Optional[str] = None
 
@@ -1782,6 +2153,7 @@ class TemplateCreateDocumentFromTemplateFieldMetaText(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "text",
                 "characterLimit",
                 "textAlign",
@@ -1813,6 +2185,13 @@ class TemplateCreateDocumentFromTemplateFieldMetaText(BaseModel):
         return m
 
 
+class TemplateCreateDocumentFromTemplateOverflow5(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateCreateDocumentFromTemplateFieldMetaTypeDate(str, Enum):
     DATE = "date"
 
@@ -1830,6 +2209,7 @@ class TemplateCreateDocumentFromTemplateFieldMetaDateTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateDocumentFromTemplateOverflow5]
     text_align: NotRequired[TemplateCreateDocumentFromTemplateTextAlign4]
 
 
@@ -1846,6 +2226,10 @@ class TemplateCreateDocumentFromTemplateFieldMetaDate(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateCreateDocumentFromTemplateOverflow5] = (
+        TemplateCreateDocumentFromTemplateOverflow5.AUTO
+    )
+
     text_align: Annotated[
         Optional[TemplateCreateDocumentFromTemplateTextAlign4],
         pydantic.Field(alias="textAlign"),
@@ -1854,7 +2238,15 @@ class TemplateCreateDocumentFromTemplateFieldMetaDate(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1868,6 +2260,13 @@ class TemplateCreateDocumentFromTemplateFieldMetaDate(BaseModel):
                     m[k] = val
 
         return m
+
+
+class TemplateCreateDocumentFromTemplateOverflow4(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateCreateDocumentFromTemplateTypeEmail(str, Enum):
@@ -1887,6 +2286,7 @@ class TemplateCreateDocumentFromTemplateFieldMetaEmailTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateDocumentFromTemplateOverflow4]
     text_align: NotRequired[TemplateCreateDocumentFromTemplateTextAlign3]
 
 
@@ -1903,6 +2303,10 @@ class TemplateCreateDocumentFromTemplateFieldMetaEmail(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateCreateDocumentFromTemplateOverflow4] = (
+        TemplateCreateDocumentFromTemplateOverflow4.AUTO
+    )
+
     text_align: Annotated[
         Optional[TemplateCreateDocumentFromTemplateTextAlign3],
         pydantic.Field(alias="textAlign"),
@@ -1911,7 +2315,15 @@ class TemplateCreateDocumentFromTemplateFieldMetaEmail(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1925,6 +2337,13 @@ class TemplateCreateDocumentFromTemplateFieldMetaEmail(BaseModel):
                     m[k] = val
 
         return m
+
+
+class TemplateCreateDocumentFromTemplateOverflow3(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateCreateDocumentFromTemplateTypeName(str, Enum):
@@ -1944,6 +2363,7 @@ class TemplateCreateDocumentFromTemplateFieldMetaNameTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateDocumentFromTemplateOverflow3]
     text_align: NotRequired[TemplateCreateDocumentFromTemplateTextAlign2]
 
 
@@ -1960,6 +2380,8 @@ class TemplateCreateDocumentFromTemplateFieldMetaName(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateCreateDocumentFromTemplateOverflow3] = None
+
     text_align: Annotated[
         Optional[TemplateCreateDocumentFromTemplateTextAlign2],
         pydantic.Field(alias="textAlign"),
@@ -1968,7 +2390,15 @@ class TemplateCreateDocumentFromTemplateFieldMetaName(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1984,6 +2414,13 @@ class TemplateCreateDocumentFromTemplateFieldMetaName(BaseModel):
         return m
 
 
+class TemplateCreateDocumentFromTemplateOverflow2(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateCreateDocumentFromTemplateTypeInitials(str, Enum):
     INITIALS = "initials"
 
@@ -1994,6 +2431,11 @@ class TemplateCreateDocumentFromTemplateTextAlign1(str, Enum):
     RIGHT = "right"
 
 
+class TemplateCreateDocumentFromTemplateFontFamily(str, Enum):
+    SANS_SERIF = "sans-serif"
+    HANDWRITING = "handwriting"
+
+
 class TemplateCreateDocumentFromTemplateFieldMetaInitialsTypedDict(TypedDict):
     type: TemplateCreateDocumentFromTemplateTypeInitials
     label: NotRequired[str]
@@ -2001,7 +2443,9 @@ class TemplateCreateDocumentFromTemplateFieldMetaInitialsTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateDocumentFromTemplateOverflow2]
     text_align: NotRequired[TemplateCreateDocumentFromTemplateTextAlign1]
+    font_family: NotRequired[TemplateCreateDocumentFromTemplateFontFamily]
 
 
 class TemplateCreateDocumentFromTemplateFieldMetaInitials(BaseModel):
@@ -2017,15 +2461,31 @@ class TemplateCreateDocumentFromTemplateFieldMetaInitials(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateCreateDocumentFromTemplateOverflow2] = None
+
     text_align: Annotated[
         Optional[TemplateCreateDocumentFromTemplateTextAlign1],
         pydantic.Field(alias="textAlign"),
     ] = None
 
+    font_family: Annotated[
+        Optional[TemplateCreateDocumentFromTemplateFontFamily],
+        pydantic.Field(alias="fontFamily"),
+    ] = None
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+                "fontFamily",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -2041,6 +2501,13 @@ class TemplateCreateDocumentFromTemplateFieldMetaInitials(BaseModel):
         return m
 
 
+class TemplateCreateDocumentFromTemplateOverflow1(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateCreateDocumentFromTemplateTypeSignature(str, Enum):
     SIGNATURE = "signature"
 
@@ -2052,6 +2519,7 @@ class TemplateCreateDocumentFromTemplateFieldMetaSignatureTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateCreateDocumentFromTemplateOverflow1]
 
 
 class TemplateCreateDocumentFromTemplateFieldMetaSignature(BaseModel):
@@ -2067,10 +2535,14 @@ class TemplateCreateDocumentFromTemplateFieldMetaSignature(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateCreateDocumentFromTemplateOverflow1] = (
+        TemplateCreateDocumentFromTemplateOverflow1.AUTO
+    )
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize"]
+            ["label", "placeholder", "required", "readOnly", "fontSize", "overflow"]
         )
         serialized = handler(self)
         m = {}
@@ -2090,12 +2562,12 @@ TemplateCreateDocumentFromTemplateFieldMetaUnionTypedDict = TypeAliasType(
     "TemplateCreateDocumentFromTemplateFieldMetaUnionTypedDict",
     Union[
         TemplateCreateDocumentFromTemplateFieldMetaSignatureTypedDict,
-        TemplateCreateDocumentFromTemplateFieldMetaInitialsTypedDict,
         TemplateCreateDocumentFromTemplateFieldMetaNameTypedDict,
         TemplateCreateDocumentFromTemplateFieldMetaEmailTypedDict,
         TemplateCreateDocumentFromTemplateFieldMetaDateTypedDict,
-        TemplateCreateDocumentFromTemplateFieldMetaRadioTypedDict,
+        TemplateCreateDocumentFromTemplateFieldMetaInitialsTypedDict,
         TemplateCreateDocumentFromTemplateFieldMetaDropdownTypedDict,
+        TemplateCreateDocumentFromTemplateFieldMetaRadioTypedDict,
         TemplateCreateDocumentFromTemplateFieldMetaCheckboxTypedDict,
         TemplateCreateDocumentFromTemplateFieldMetaTextTypedDict,
         TemplateCreateDocumentFromTemplateFieldMetaNumberTypedDict,
@@ -2137,6 +2609,8 @@ class TemplateCreateDocumentFromTemplateFieldTypedDict(TypedDict):
     custom_text: str
     inserted: bool
     field_meta: Nullable[TemplateCreateDocumentFromTemplateFieldMetaUnionTypedDict]
+    group_id: Nullable[str]
+    external_id: Nullable[str]
     document_id: NotRequired[Nullable[float]]
     template_id: NotRequired[Nullable[float]]
 
@@ -2173,6 +2647,10 @@ class TemplateCreateDocumentFromTemplateField(BaseModel):
         pydantic.Field(alias="fieldMeta"),
     ]
 
+    group_id: Annotated[Nullable[str], pydantic.Field(alias="groupId")]
+
+    external_id: Annotated[Nullable[str], pydantic.Field(alias="externalId")]
+
     document_id: Annotated[
         OptionalNullable[float], pydantic.Field(alias="documentId")
     ] = UNSET
@@ -2184,7 +2662,9 @@ class TemplateCreateDocumentFromTemplateField(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(["documentId", "templateId"])
-        nullable_fields = set(["fieldMeta", "documentId", "templateId"])
+        nullable_fields = set(
+            ["fieldMeta", "groupId", "externalId", "documentId", "templateId"]
+        )
         serialized = handler(self)
         m = {}
 

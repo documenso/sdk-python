@@ -205,6 +205,13 @@ class FieldGetDocumentFieldType(str, Enum):
     DROPDOWN = "DROPDOWN"
 
 
+class FieldGetDocumentFieldOverflow10(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldGetDocumentFieldTypeDropdown(str, Enum):
     DROPDOWN = "dropdown"
 
@@ -224,6 +231,7 @@ class FieldGetDocumentFieldFieldMetaDropdownTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldGetDocumentFieldOverflow10]
     values: NotRequired[List[FieldGetDocumentFieldValue3TypedDict]]
     default_value: NotRequired[str]
 
@@ -241,6 +249,8 @@ class FieldGetDocumentFieldFieldMetaDropdown(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldGetDocumentFieldOverflow10] = None
+
     values: Optional[List[FieldGetDocumentFieldValue3]] = None
 
     default_value: Annotated[Optional[str], pydantic.Field(alias="defaultValue")] = None
@@ -254,6 +264,7 @@ class FieldGetDocumentFieldFieldMetaDropdown(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "values",
                 "defaultValue",
             ]
@@ -270,6 +281,13 @@ class FieldGetDocumentFieldFieldMetaDropdown(BaseModel):
                     m[k] = val
 
         return m
+
+
+class FieldGetDocumentFieldOverflow9(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class FieldGetDocumentFieldTypeCheckbox(str, Enum):
@@ -302,6 +320,8 @@ class FieldGetDocumentFieldFieldMetaCheckboxTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldGetDocumentFieldOverflow9]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[FieldGetDocumentFieldValue2TypedDict]]
     validation_rule: NotRequired[str]
     validation_length: NotRequired[float]
@@ -320,6 +340,12 @@ class FieldGetDocumentFieldFieldMetaCheckbox(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[FieldGetDocumentFieldOverflow9] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
 
     values: Optional[List[FieldGetDocumentFieldValue2]] = None
 
@@ -344,24 +370,42 @@ class FieldGetDocumentFieldFieldMetaCheckbox(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "validationRule",
                 "validationLength",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class FieldGetDocumentFieldOverflow8(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class FieldGetDocumentFieldTypeRadio(str, Enum):
@@ -394,6 +438,8 @@ class FieldGetDocumentFieldFieldMetaRadioTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldGetDocumentFieldOverflow8]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[FieldGetDocumentFieldValue1TypedDict]]
     direction: NotRequired[FieldGetDocumentFieldDirection1]
 
@@ -411,6 +457,12 @@ class FieldGetDocumentFieldFieldMetaRadio(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldGetDocumentFieldOverflow8] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
+
     values: Optional[List[FieldGetDocumentFieldValue1]] = None
 
     direction: Optional[FieldGetDocumentFieldDirection1] = (
@@ -426,22 +478,40 @@ class FieldGetDocumentFieldFieldMetaRadio(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class FieldGetDocumentFieldOverflow7(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class FieldGetDocumentFieldTypeNumber(str, Enum):
@@ -467,6 +537,7 @@ class FieldGetDocumentFieldFieldMetaNumberTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldGetDocumentFieldOverflow7]
     number_format: NotRequired[Nullable[str]]
     value: NotRequired[str]
     min_value: NotRequired[Nullable[float]]
@@ -489,6 +560,8 @@ class FieldGetDocumentFieldFieldMetaNumber(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[FieldGetDocumentFieldOverflow7] = None
 
     number_format: Annotated[
         OptionalNullable[str], pydantic.Field(alias="numberFormat")
@@ -530,6 +603,7 @@ class FieldGetDocumentFieldFieldMetaNumber(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "numberFormat",
                 "value",
                 "minValue",
@@ -572,6 +646,13 @@ class FieldGetDocumentFieldFieldMetaNumber(BaseModel):
         return m
 
 
+class FieldGetDocumentFieldOverflow6(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldGetDocumentFieldTypeText(str, Enum):
     TEXT = "text"
 
@@ -595,6 +676,7 @@ class FieldGetDocumentFieldFieldMetaTextTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldGetDocumentFieldOverflow6]
     text: NotRequired[str]
     character_limit: NotRequired[float]
     text_align: NotRequired[FieldGetDocumentFieldTextAlign5]
@@ -615,6 +697,8 @@ class FieldGetDocumentFieldFieldMetaText(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[FieldGetDocumentFieldOverflow6] = None
 
     text: Optional[str] = None
 
@@ -648,6 +732,7 @@ class FieldGetDocumentFieldFieldMetaText(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "text",
                 "characterLimit",
                 "textAlign",
@@ -679,6 +764,13 @@ class FieldGetDocumentFieldFieldMetaText(BaseModel):
         return m
 
 
+class FieldGetDocumentFieldOverflow5(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldGetDocumentFieldTypeDate(str, Enum):
     DATE = "date"
 
@@ -696,6 +788,7 @@ class FieldGetDocumentFieldFieldMetaDateTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldGetDocumentFieldOverflow5]
     text_align: NotRequired[FieldGetDocumentFieldTextAlign4]
 
 
@@ -712,6 +805,10 @@ class FieldGetDocumentFieldFieldMetaDate(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldGetDocumentFieldOverflow5] = (
+        FieldGetDocumentFieldOverflow5.AUTO
+    )
+
     text_align: Annotated[
         Optional[FieldGetDocumentFieldTextAlign4], pydantic.Field(alias="textAlign")
     ] = None
@@ -719,7 +816,15 @@ class FieldGetDocumentFieldFieldMetaDate(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -733,6 +838,13 @@ class FieldGetDocumentFieldFieldMetaDate(BaseModel):
                     m[k] = val
 
         return m
+
+
+class FieldGetDocumentFieldOverflow4(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class FieldGetDocumentFieldTypeEmail(str, Enum):
@@ -752,6 +864,7 @@ class FieldGetDocumentFieldFieldMetaEmailTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldGetDocumentFieldOverflow4]
     text_align: NotRequired[FieldGetDocumentFieldTextAlign3]
 
 
@@ -768,6 +881,10 @@ class FieldGetDocumentFieldFieldMetaEmail(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldGetDocumentFieldOverflow4] = (
+        FieldGetDocumentFieldOverflow4.AUTO
+    )
+
     text_align: Annotated[
         Optional[FieldGetDocumentFieldTextAlign3], pydantic.Field(alias="textAlign")
     ] = None
@@ -775,7 +892,15 @@ class FieldGetDocumentFieldFieldMetaEmail(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -789,6 +914,13 @@ class FieldGetDocumentFieldFieldMetaEmail(BaseModel):
                     m[k] = val
 
         return m
+
+
+class FieldGetDocumentFieldOverflow3(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class FieldGetDocumentFieldTypeName(str, Enum):
@@ -808,6 +940,7 @@ class FieldGetDocumentFieldFieldMetaNameTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldGetDocumentFieldOverflow3]
     text_align: NotRequired[FieldGetDocumentFieldTextAlign2]
 
 
@@ -824,6 +957,8 @@ class FieldGetDocumentFieldFieldMetaName(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldGetDocumentFieldOverflow3] = None
+
     text_align: Annotated[
         Optional[FieldGetDocumentFieldTextAlign2], pydantic.Field(alias="textAlign")
     ] = None
@@ -831,7 +966,15 @@ class FieldGetDocumentFieldFieldMetaName(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -847,6 +990,13 @@ class FieldGetDocumentFieldFieldMetaName(BaseModel):
         return m
 
 
+class FieldGetDocumentFieldOverflow2(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldGetDocumentFieldTypeInitials(str, Enum):
     INITIALS = "initials"
 
@@ -857,6 +1007,11 @@ class FieldGetDocumentFieldTextAlign1(str, Enum):
     RIGHT = "right"
 
 
+class FieldGetDocumentFieldFontFamily(str, Enum):
+    SANS_SERIF = "sans-serif"
+    HANDWRITING = "handwriting"
+
+
 class FieldGetDocumentFieldFieldMetaInitialsTypedDict(TypedDict):
     type: FieldGetDocumentFieldTypeInitials
     label: NotRequired[str]
@@ -864,7 +1019,9 @@ class FieldGetDocumentFieldFieldMetaInitialsTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldGetDocumentFieldOverflow2]
     text_align: NotRequired[FieldGetDocumentFieldTextAlign1]
+    font_family: NotRequired[FieldGetDocumentFieldFontFamily]
 
 
 class FieldGetDocumentFieldFieldMetaInitials(BaseModel):
@@ -880,14 +1037,29 @@ class FieldGetDocumentFieldFieldMetaInitials(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldGetDocumentFieldOverflow2] = None
+
     text_align: Annotated[
         Optional[FieldGetDocumentFieldTextAlign1], pydantic.Field(alias="textAlign")
+    ] = None
+
+    font_family: Annotated[
+        Optional[FieldGetDocumentFieldFontFamily], pydantic.Field(alias="fontFamily")
     ] = None
 
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+                "fontFamily",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -903,6 +1075,13 @@ class FieldGetDocumentFieldFieldMetaInitials(BaseModel):
         return m
 
 
+class FieldGetDocumentFieldOverflow1(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class FieldGetDocumentFieldTypeSignature(str, Enum):
     SIGNATURE = "signature"
 
@@ -914,6 +1093,7 @@ class FieldGetDocumentFieldFieldMetaSignatureTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[FieldGetDocumentFieldOverflow1]
 
 
 class FieldGetDocumentFieldFieldMetaSignature(BaseModel):
@@ -929,10 +1109,14 @@ class FieldGetDocumentFieldFieldMetaSignature(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[FieldGetDocumentFieldOverflow1] = (
+        FieldGetDocumentFieldOverflow1.AUTO
+    )
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize"]
+            ["label", "placeholder", "required", "readOnly", "fontSize", "overflow"]
         )
         serialized = handler(self)
         m = {}
@@ -952,12 +1136,12 @@ FieldGetDocumentFieldFieldMetaUnionTypedDict = TypeAliasType(
     "FieldGetDocumentFieldFieldMetaUnionTypedDict",
     Union[
         FieldGetDocumentFieldFieldMetaSignatureTypedDict,
-        FieldGetDocumentFieldFieldMetaInitialsTypedDict,
         FieldGetDocumentFieldFieldMetaNameTypedDict,
         FieldGetDocumentFieldFieldMetaEmailTypedDict,
         FieldGetDocumentFieldFieldMetaDateTypedDict,
-        FieldGetDocumentFieldFieldMetaRadioTypedDict,
+        FieldGetDocumentFieldFieldMetaInitialsTypedDict,
         FieldGetDocumentFieldFieldMetaDropdownTypedDict,
+        FieldGetDocumentFieldFieldMetaRadioTypedDict,
         FieldGetDocumentFieldFieldMetaCheckboxTypedDict,
         FieldGetDocumentFieldFieldMetaTextTypedDict,
         FieldGetDocumentFieldFieldMetaNumberTypedDict,
@@ -999,6 +1183,8 @@ class FieldGetDocumentFieldResponseTypedDict(TypedDict):
     custom_text: str
     inserted: bool
     field_meta: Nullable[FieldGetDocumentFieldFieldMetaUnionTypedDict]
+    group_id: Nullable[str]
+    external_id: Nullable[str]
     document_id: NotRequired[Nullable[float]]
     template_id: NotRequired[Nullable[float]]
 
@@ -1036,6 +1222,10 @@ class FieldGetDocumentFieldResponse(BaseModel):
         Nullable[FieldGetDocumentFieldFieldMetaUnion], pydantic.Field(alias="fieldMeta")
     ]
 
+    group_id: Annotated[Nullable[str], pydantic.Field(alias="groupId")]
+
+    external_id: Annotated[Nullable[str], pydantic.Field(alias="externalId")]
+
     document_id: Annotated[
         OptionalNullable[float], pydantic.Field(alias="documentId")
     ] = UNSET
@@ -1047,7 +1237,9 @@ class FieldGetDocumentFieldResponse(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(["documentId", "templateId"])
-        nullable_fields = set(["fieldMeta", "documentId", "templateId"])
+        nullable_fields = set(
+            ["fieldMeta", "groupId", "externalId", "documentId", "templateId"]
+        )
         serialized = handler(self)
         m = {}
 

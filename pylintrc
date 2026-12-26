@@ -189,7 +189,11 @@ good-names=i,
            _,
            e,
            id,
-           to
+           to,
+           x1,
+           x2,
+           y1,
+           y2
 
 # Good variable names regexes, separated by a comma. If names match any regex,
 # they will always be accepted

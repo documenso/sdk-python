@@ -158,6 +158,7 @@ class TemplateGetManyBadRequestError(DocumensoError):
 class TemplateGetManyType(str, Enum):
     PUBLIC = "PUBLIC"
     PRIVATE = "PRIVATE"
+    ORGANISATION = "ORGANISATION"
 
 
 class TemplateGetManyVisibility(str, Enum):
@@ -169,6 +170,7 @@ class TemplateGetManyVisibility(str, Enum):
 class TemplateGetManyGlobalAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class TemplateGetManyGlobalActionAuth(str, Enum):
@@ -196,12 +198,15 @@ class TemplateGetManyAuthOptions(BaseModel):
 class TemplateGetManyTeamTypedDict(TypedDict):
     id: float
     url: str
+    name: str
 
 
 class TemplateGetManyTeam(BaseModel):
     id: float
 
     url: str
+
+    name: str
 
 
 class TemplateGetManyFieldType(str, Enum):
@@ -216,6 +221,13 @@ class TemplateGetManyFieldType(str, Enum):
     RADIO = "RADIO"
     CHECKBOX = "CHECKBOX"
     DROPDOWN = "DROPDOWN"
+
+
+class TemplateGetManyOverflow10(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateGetManyTypeDropdown(str, Enum):
@@ -237,6 +249,7 @@ class TemplateGetManyFieldMetaDropdownTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetManyOverflow10]
     values: NotRequired[List[TemplateGetManyValue3TypedDict]]
     default_value: NotRequired[str]
 
@@ -254,6 +267,8 @@ class TemplateGetManyFieldMetaDropdown(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateGetManyOverflow10] = None
+
     values: Optional[List[TemplateGetManyValue3]] = None
 
     default_value: Annotated[Optional[str], pydantic.Field(alias="defaultValue")] = None
@@ -267,6 +282,7 @@ class TemplateGetManyFieldMetaDropdown(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "values",
                 "defaultValue",
             ]
@@ -283,6 +299,13 @@ class TemplateGetManyFieldMetaDropdown(BaseModel):
                     m[k] = val
 
         return m
+
+
+class TemplateGetManyOverflow9(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateGetManyTypeCheckbox(str, Enum):
@@ -315,6 +338,8 @@ class TemplateGetManyFieldMetaCheckboxTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetManyOverflow9]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[TemplateGetManyValue2TypedDict]]
     validation_rule: NotRequired[str]
     validation_length: NotRequired[float]
@@ -333,6 +358,12 @@ class TemplateGetManyFieldMetaCheckbox(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[TemplateGetManyOverflow9] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
 
     values: Optional[List[TemplateGetManyValue2]] = None
 
@@ -355,24 +386,42 @@ class TemplateGetManyFieldMetaCheckbox(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "validationRule",
                 "validationLength",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class TemplateGetManyOverflow8(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateGetManyTypeRadio(str, Enum):
@@ -405,6 +454,8 @@ class TemplateGetManyFieldMetaRadioTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetManyOverflow8]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[TemplateGetManyValue1TypedDict]]
     direction: NotRequired[TemplateGetManyDirection1]
 
@@ -422,6 +473,12 @@ class TemplateGetManyFieldMetaRadio(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateGetManyOverflow8] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
+
     values: Optional[List[TemplateGetManyValue1]] = None
 
     direction: Optional[TemplateGetManyDirection1] = TemplateGetManyDirection1.VERTICAL
@@ -435,22 +492,40 @@ class TemplateGetManyFieldMetaRadio(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class TemplateGetManyOverflow7(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateGetManyTypeNumber(str, Enum):
@@ -476,6 +551,7 @@ class TemplateGetManyFieldMetaNumberTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetManyOverflow7]
     number_format: NotRequired[Nullable[str]]
     value: NotRequired[str]
     min_value: NotRequired[Nullable[float]]
@@ -498,6 +574,8 @@ class TemplateGetManyFieldMetaNumber(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[TemplateGetManyOverflow7] = None
 
     number_format: Annotated[
         OptionalNullable[str], pydantic.Field(alias="numberFormat")
@@ -539,6 +617,7 @@ class TemplateGetManyFieldMetaNumber(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "numberFormat",
                 "value",
                 "minValue",
@@ -581,6 +660,13 @@ class TemplateGetManyFieldMetaNumber(BaseModel):
         return m
 
 
+class TemplateGetManyOverflow6(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateGetManyTypeText(str, Enum):
     TEXT = "text"
 
@@ -604,6 +690,7 @@ class TemplateGetManyFieldMetaTextTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetManyOverflow6]
     text: NotRequired[str]
     character_limit: NotRequired[float]
     text_align: NotRequired[TemplateGetManyTextAlign5]
@@ -624,6 +711,8 @@ class TemplateGetManyFieldMetaText(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[TemplateGetManyOverflow6] = None
 
     text: Optional[str] = None
 
@@ -657,6 +746,7 @@ class TemplateGetManyFieldMetaText(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "text",
                 "characterLimit",
                 "textAlign",
@@ -688,6 +778,13 @@ class TemplateGetManyFieldMetaText(BaseModel):
         return m
 
 
+class TemplateGetManyOverflow5(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateGetManyTypeDate(str, Enum):
     DATE = "date"
 
@@ -705,6 +802,7 @@ class TemplateGetManyFieldMetaDateTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetManyOverflow5]
     text_align: NotRequired[TemplateGetManyTextAlign4]
 
 
@@ -721,6 +819,8 @@ class TemplateGetManyFieldMetaDate(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateGetManyOverflow5] = TemplateGetManyOverflow5.AUTO
+
     text_align: Annotated[
         Optional[TemplateGetManyTextAlign4], pydantic.Field(alias="textAlign")
     ] = None
@@ -728,7 +828,15 @@ class TemplateGetManyFieldMetaDate(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -742,6 +850,13 @@ class TemplateGetManyFieldMetaDate(BaseModel):
                     m[k] = val
 
         return m
+
+
+class TemplateGetManyOverflow4(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateGetManyTypeEmail(str, Enum):
@@ -761,6 +876,7 @@ class TemplateGetManyFieldMetaEmailTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetManyOverflow4]
     text_align: NotRequired[TemplateGetManyTextAlign3]
 
 
@@ -777,6 +893,8 @@ class TemplateGetManyFieldMetaEmail(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateGetManyOverflow4] = TemplateGetManyOverflow4.AUTO
+
     text_align: Annotated[
         Optional[TemplateGetManyTextAlign3], pydantic.Field(alias="textAlign")
     ] = None
@@ -784,7 +902,15 @@ class TemplateGetManyFieldMetaEmail(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -798,6 +924,13 @@ class TemplateGetManyFieldMetaEmail(BaseModel):
                     m[k] = val
 
         return m
+
+
+class TemplateGetManyOverflow3(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class TemplateGetManyTypeName(str, Enum):
@@ -817,6 +950,7 @@ class TemplateGetManyFieldMetaNameTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetManyOverflow3]
     text_align: NotRequired[TemplateGetManyTextAlign2]
 
 
@@ -833,6 +967,8 @@ class TemplateGetManyFieldMetaName(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateGetManyOverflow3] = None
+
     text_align: Annotated[
         Optional[TemplateGetManyTextAlign2], pydantic.Field(alias="textAlign")
     ] = None
@@ -840,7 +976,15 @@ class TemplateGetManyFieldMetaName(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -856,6 +1000,13 @@ class TemplateGetManyFieldMetaName(BaseModel):
         return m
 
 
+class TemplateGetManyOverflow2(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateGetManyTypeInitials(str, Enum):
     INITIALS = "initials"
 
@@ -866,6 +1017,11 @@ class TemplateGetManyTextAlign1(str, Enum):
     RIGHT = "right"
 
 
+class TemplateGetManyFontFamily(str, Enum):
+    SANS_SERIF = "sans-serif"
+    HANDWRITING = "handwriting"
+
+
 class TemplateGetManyFieldMetaInitialsTypedDict(TypedDict):
     type: TemplateGetManyTypeInitials
     label: NotRequired[str]
@@ -873,7 +1029,9 @@ class TemplateGetManyFieldMetaInitialsTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetManyOverflow2]
     text_align: NotRequired[TemplateGetManyTextAlign1]
+    font_family: NotRequired[TemplateGetManyFontFamily]
 
 
 class TemplateGetManyFieldMetaInitials(BaseModel):
@@ -889,14 +1047,29 @@ class TemplateGetManyFieldMetaInitials(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateGetManyOverflow2] = None
+
     text_align: Annotated[
         Optional[TemplateGetManyTextAlign1], pydantic.Field(alias="textAlign")
+    ] = None
+
+    font_family: Annotated[
+        Optional[TemplateGetManyFontFamily], pydantic.Field(alias="fontFamily")
     ] = None
 
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+                "fontFamily",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -912,6 +1085,13 @@ class TemplateGetManyFieldMetaInitials(BaseModel):
         return m
 
 
+class TemplateGetManyOverflow1(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class TemplateGetManyTypeSignature(str, Enum):
     SIGNATURE = "signature"
 
@@ -923,6 +1103,7 @@ class TemplateGetManyFieldMetaSignatureTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[TemplateGetManyOverflow1]
 
 
 class TemplateGetManyFieldMetaSignature(BaseModel):
@@ -938,10 +1119,12 @@ class TemplateGetManyFieldMetaSignature(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[TemplateGetManyOverflow1] = TemplateGetManyOverflow1.AUTO
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize"]
+            ["label", "placeholder", "required", "readOnly", "fontSize", "overflow"]
         )
         serialized = handler(self)
         m = {}
@@ -961,12 +1144,12 @@ TemplateGetManyFieldMetaUnionTypedDict = TypeAliasType(
     "TemplateGetManyFieldMetaUnionTypedDict",
     Union[
         TemplateGetManyFieldMetaSignatureTypedDict,
-        TemplateGetManyFieldMetaInitialsTypedDict,
         TemplateGetManyFieldMetaNameTypedDict,
         TemplateGetManyFieldMetaEmailTypedDict,
         TemplateGetManyFieldMetaDateTypedDict,
-        TemplateGetManyFieldMetaRadioTypedDict,
+        TemplateGetManyFieldMetaInitialsTypedDict,
         TemplateGetManyFieldMetaDropdownTypedDict,
+        TemplateGetManyFieldMetaRadioTypedDict,
         TemplateGetManyFieldMetaCheckboxTypedDict,
         TemplateGetManyFieldMetaTextTypedDict,
         TemplateGetManyFieldMetaNumberTypedDict,
@@ -1006,6 +1189,8 @@ class TemplateGetManyFieldTypedDict(TypedDict):
     custom_text: str
     inserted: bool
     field_meta: Nullable[TemplateGetManyFieldMetaUnionTypedDict]
+    group_id: Nullable[str]
+    external_id: Nullable[str]
     document_id: NotRequired[Nullable[float]]
     template_id: NotRequired[Nullable[float]]
 
@@ -1041,6 +1226,10 @@ class TemplateGetManyField(BaseModel):
         Nullable[TemplateGetManyFieldMetaUnion], pydantic.Field(alias="fieldMeta")
     ]
 
+    group_id: Annotated[Nullable[str], pydantic.Field(alias="groupId")]
+
+    external_id: Annotated[Nullable[str], pydantic.Field(alias="externalId")]
+
     document_id: Annotated[
         OptionalNullable[float], pydantic.Field(alias="documentId")
     ] = UNSET
@@ -1052,7 +1241,9 @@ class TemplateGetManyField(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(["documentId", "templateId"])
-        nullable_fields = set(["fieldMeta", "documentId", "templateId"])
+        nullable_fields = set(
+            ["fieldMeta", "groupId", "externalId", "documentId", "templateId"]
+        )
         serialized = handler(self)
         m = {}
 
@@ -1102,6 +1293,7 @@ class TemplateGetManySendStatus(str, Enum):
 class TemplateGetManyAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class TemplateGetManyActionAuth(str, Enum):
@@ -1139,6 +1331,8 @@ class TemplateGetManyRecipientTypedDict(TypedDict):
     token: str
     document_deleted_at: Nullable[str]
     expired: Nullable[str]
+    expires_at: Nullable[str]
+    expiration_notified_at: Nullable[str]
     signed_at: Nullable[str]
     auth_options: Nullable[TemplateGetManyRecipientAuthOptionsTypedDict]
     signing_order: Nullable[float]
@@ -1178,6 +1372,12 @@ class TemplateGetManyRecipient(BaseModel):
 
     expired: Nullable[str]
 
+    expires_at: Annotated[Nullable[str], pydantic.Field(alias="expiresAt")]
+
+    expiration_notified_at: Annotated[
+        Nullable[str], pydantic.Field(alias="expirationNotifiedAt")
+    ]
+
     signed_at: Annotated[Nullable[str], pydantic.Field(alias="signedAt")]
 
     auth_options: Annotated[
@@ -1204,6 +1404,8 @@ class TemplateGetManyRecipient(BaseModel):
             [
                 "documentDeletedAt",
                 "expired",
+                "expiresAt",
+                "expirationNotifiedAt",
                 "signedAt",
                 "authOptions",
                 "signingOrder",
