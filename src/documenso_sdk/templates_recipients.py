@@ -7,9 +7,13 @@ from documenso_sdk.types import OptionalNullable, UNSET
 from documenso_sdk.utils import get_security_from_env
 from documenso_sdk.utils.unmarshal_json_response import unmarshal_json_response
 from typing import Any, List, Mapping, Optional, Union
+from typing_extensions import deprecated
 
 
 class TemplatesRecipients(BaseSDK):
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def get(
         self,
         *,
@@ -21,7 +25,7 @@ class TemplatesRecipients(BaseSDK):
     ) -> models.RecipientGetTemplateRecipientResponse:
         r"""Get template recipient
 
-        Returns a single recipient. If you want to retrieve all the recipients for a template, use the \"Get Template\" endpoint.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Returns a single recipient. If you want to retrieve all the recipients for a template, use the \"Get Template\" endpoint.
 
         :param recipient_id:
         :param retries: Override the default retry configuration for this method
@@ -132,6 +136,9 @@ class TemplatesRecipients(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def get_async(
         self,
         *,
@@ -143,7 +150,7 @@ class TemplatesRecipients(BaseSDK):
     ) -> models.RecipientGetTemplateRecipientResponse:
         r"""Get template recipient
 
-        Returns a single recipient. If you want to retrieve all the recipients for a template, use the \"Get Template\" endpoint.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Returns a single recipient. If you want to retrieve all the recipients for a template, use the \"Get Template\" endpoint.
 
         :param recipient_id:
         :param retries: Override the default retry configuration for this method
@@ -254,6 +261,9 @@ class TemplatesRecipients(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def create(
         self,
         *,
@@ -269,7 +279,7 @@ class TemplatesRecipients(BaseSDK):
     ) -> models.RecipientCreateTemplateRecipientResponse:
         r"""Create template recipient
 
-        Create a single recipient for a template.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Create a single recipient for a template.
 
         :param template_id:
         :param recipient:
@@ -384,6 +394,9 @@ class TemplatesRecipients(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def create_async(
         self,
         *,
@@ -399,7 +412,7 @@ class TemplatesRecipients(BaseSDK):
     ) -> models.RecipientCreateTemplateRecipientResponse:
         r"""Create template recipient
 
-        Create a single recipient for a template.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Create a single recipient for a template.
 
         :param template_id:
         :param recipient:
@@ -514,6 +527,9 @@ class TemplatesRecipients(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def create_many(
         self,
         *,
@@ -529,7 +545,7 @@ class TemplatesRecipients(BaseSDK):
     ) -> models.RecipientCreateTemplateRecipientsResponse:
         r"""Create template recipients
 
-        Create multiple recipients for a template.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Create multiple recipients for a template.
 
         :param template_id:
         :param recipients:
@@ -646,6 +662,9 @@ class TemplatesRecipients(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def create_many_async(
         self,
         *,
@@ -661,7 +680,7 @@ class TemplatesRecipients(BaseSDK):
     ) -> models.RecipientCreateTemplateRecipientsResponse:
         r"""Create template recipients
 
-        Create multiple recipients for a template.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Create multiple recipients for a template.
 
         :param template_id:
         :param recipients:
@@ -778,6 +797,9 @@ class TemplatesRecipients(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def update(
         self,
         *,
@@ -793,7 +815,7 @@ class TemplatesRecipients(BaseSDK):
     ) -> models.RecipientUpdateTemplateRecipientResponse:
         r"""Update template recipient
 
-        Update a single recipient for a template.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Update a single recipient for a template.
 
         :param template_id:
         :param recipient:
@@ -908,6 +930,9 @@ class TemplatesRecipients(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def update_async(
         self,
         *,
@@ -923,7 +948,7 @@ class TemplatesRecipients(BaseSDK):
     ) -> models.RecipientUpdateTemplateRecipientResponse:
         r"""Update template recipient
 
-        Update a single recipient for a template.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Update a single recipient for a template.
 
         :param template_id:
         :param recipient:
@@ -1038,6 +1063,9 @@ class TemplatesRecipients(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def update_many(
         self,
         *,
@@ -1053,7 +1081,7 @@ class TemplatesRecipients(BaseSDK):
     ) -> models.RecipientUpdateTemplateRecipientsResponse:
         r"""Update template recipients
 
-        Update multiple recipients for a template.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Update multiple recipients for a template.
 
         :param template_id:
         :param recipients:
@@ -1170,6 +1198,9 @@ class TemplatesRecipients(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def update_many_async(
         self,
         *,
@@ -1185,7 +1216,7 @@ class TemplatesRecipients(BaseSDK):
     ) -> models.RecipientUpdateTemplateRecipientsResponse:
         r"""Update template recipients
 
-        Update multiple recipients for a template.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Update multiple recipients for a template.
 
         :param template_id:
         :param recipients:
@@ -1302,6 +1333,9 @@ class TemplatesRecipients(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def delete(
         self,
         *,
@@ -1312,6 +1346,8 @@ class TemplatesRecipients(BaseSDK):
         http_headers: Optional[Mapping[str, str]] = None,
     ) -> models.RecipientDeleteTemplateRecipientResponse:
         r"""Delete template recipient
+
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
 
         :param recipient_id:
         :param retries: Override the default retry configuration for this method
@@ -1422,6 +1458,9 @@ class TemplatesRecipients(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def delete_async(
         self,
         *,
@@ -1432,6 +1471,8 @@ class TemplatesRecipients(BaseSDK):
         http_headers: Optional[Mapping[str, str]] = None,
     ) -> models.RecipientDeleteTemplateRecipientResponse:
         r"""Delete template recipient
+
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide.
 
         :param recipient_id:
         :param retries: Override the default retry configuration for this method

@@ -746,6 +746,8 @@ class Envelopes(BaseSDK):
     ) -> models.EnvelopeUpdateResponse:
         r"""Update envelope
 
+        Update envelope properties and settings
+
         :param envelope_id:
         :param data:
         :param meta:
@@ -862,6 +864,8 @@ class Envelopes(BaseSDK):
     ) -> models.EnvelopeUpdateResponse:
         r"""Update envelope
 
+        Update envelope properties and settings
+
         :param envelope_id:
         :param data:
         :param meta:
@@ -972,6 +976,8 @@ class Envelopes(BaseSDK):
     ) -> models.EnvelopeDeleteResponse:
         r"""Delete envelope
 
+        Delete an envelope
+
         :param envelope_id:
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -1078,6 +1084,8 @@ class Envelopes(BaseSDK):
     ) -> models.EnvelopeDeleteResponse:
         r"""Delete envelope
 
+        Delete an envelope
+
         :param envelope_id:
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
@@ -1177,6 +1185,9 @@ class Envelopes(BaseSDK):
         self,
         *,
         envelope_id: str,
+        include_recipients: Optional[bool] = True,
+        include_fields: Optional[bool] = True,
+        include_contents: Optional[bool] = True,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
         timeout_ms: Optional[int] = None,
@@ -1187,6 +1198,9 @@ class Envelopes(BaseSDK):
         Duplicate an envelope with all its settings
 
         :param envelope_id:
+        :param include_recipients:
+        :param include_fields:
+        :param include_contents:
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -1204,6 +1218,9 @@ class Envelopes(BaseSDK):
 
         request = models.EnvelopeDuplicateRequest(
             envelope_id=envelope_id,
+            include_recipients=include_recipients,
+            include_fields=include_fields,
+            include_contents=include_contents,
         )
 
         req = self._build_request(
@@ -1285,6 +1302,9 @@ class Envelopes(BaseSDK):
         self,
         *,
         envelope_id: str,
+        include_recipients: Optional[bool] = True,
+        include_fields: Optional[bool] = True,
+        include_contents: Optional[bool] = True,
         retries: OptionalNullable[utils.RetryConfig] = UNSET,
         server_url: Optional[str] = None,
         timeout_ms: Optional[int] = None,
@@ -1295,6 +1315,9 @@ class Envelopes(BaseSDK):
         Duplicate an envelope with all its settings
 
         :param envelope_id:
+        :param include_recipients:
+        :param include_fields:
+        :param include_contents:
         :param retries: Override the default retry configuration for this method
         :param server_url: Override the default server URL for this method
         :param timeout_ms: Override the default request timeout configuration for this method in milliseconds
@@ -1312,6 +1335,9 @@ class Envelopes(BaseSDK):
 
         request = models.EnvelopeDuplicateRequest(
             envelope_id=envelope_id,
+            include_recipients=include_recipients,
+            include_fields=include_fields,
+            include_contents=include_contents,
         )
 
         req = self._build_request_async(
@@ -1631,7 +1657,7 @@ class Envelopes(BaseSDK):
     ) -> models.EnvelopeRedistributeResponse:
         r"""Redistribute envelope
 
-        Redistribute the envelope to the provided recipients who have not actioned the envelope. Will use the distribution method set in the envelope
+        Redistribute the envelope to the provided recipients who have not actioned the envelope. Will use the distribution method set in the envelope. This also refreshes the signing-link expiration for the targeted unsigned recipients, renewing any expired links.
 
         :param envelope_id:
         :param recipients:
@@ -1746,7 +1772,7 @@ class Envelopes(BaseSDK):
     ) -> models.EnvelopeRedistributeResponse:
         r"""Redistribute envelope
 
-        Redistribute the envelope to the provided recipients who have not actioned the envelope. Will use the distribution method set in the envelope
+        Redistribute the envelope to the provided recipients who have not actioned the envelope. Will use the distribution method set in the envelope. This also refreshes the signing-link expiration for the targeted unsigned recipients, renewing any expired links.
 
         :param envelope_id:
         :param recipients:

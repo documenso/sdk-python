@@ -35,6 +35,14 @@ class EnvelopeFindQueryParamStatus(str, Enum):
     PENDING = "PENDING"
     COMPLETED = "COMPLETED"
     REJECTED = "REJECTED"
+    CANCELLED = "CANCELLED"
+
+
+class EnvelopeFindHasExpiredRecipients(str, Enum):
+    r"""Filter for envelopes that have at least one recipient whose signing link has expired."""
+
+    TRUE = "true"
+    FALSE = "false"
 
 
 class EnvelopeFindOrderByColumn(str, Enum):
@@ -63,8 +71,10 @@ class EnvelopeFindRequestTypedDict(TypedDict):
     r"""Filter envelopes by how it was created."""
     status: NotRequired[EnvelopeFindQueryParamStatus]
     r"""Filter envelopes by the current status."""
+    has_expired_recipients: NotRequired[EnvelopeFindHasExpiredRecipients]
+    r"""Filter for envelopes that have at least one recipient whose signing link has expired."""
     folder_id: NotRequired[str]
-    r"""Filter envelopes by folder ID."""
+    r"""Filter envelopes by folder ID. When omitted, only root-level envelopes (not in any folder) are returned."""
     order_by_column: NotRequired[EnvelopeFindOrderByColumn]
     order_by_direction: NotRequired[EnvelopeFindOrderByDirection]
     r"""Sort direction."""
@@ -115,12 +125,19 @@ class EnvelopeFindRequest(BaseModel):
     ] = None
     r"""Filter envelopes by the current status."""
 
+    has_expired_recipients: Annotated[
+        Optional[EnvelopeFindHasExpiredRecipients],
+        pydantic.Field(alias="hasExpiredRecipients"),
+        FieldMetadata(query=QueryParamMetadata(style="form", explode=True)),
+    ] = None
+    r"""Filter for envelopes that have at least one recipient whose signing link has expired."""
+
     folder_id: Annotated[
         Optional[str],
         pydantic.Field(alias="folderId"),
         FieldMetadata(query=QueryParamMetadata(style="form", explode=True)),
     ] = None
-    r"""Filter envelopes by folder ID."""
+    r"""Filter envelopes by folder ID. When omitted, only root-level envelopes (not in any folder) are returned."""
 
     order_by_column: Annotated[
         Optional[EnvelopeFindOrderByColumn],
@@ -146,6 +163,7 @@ class EnvelopeFindRequest(BaseModel):
                 "templateId",
                 "source",
                 "status",
+                "hasExpiredRecipients",
                 "folderId",
                 "orderByColumn",
                 "orderByDirection",
@@ -335,6 +353,7 @@ class EnvelopeFindDataStatus(str, Enum):
     PENDING = "PENDING"
     COMPLETED = "COMPLETED"
     REJECTED = "REJECTED"
+    CANCELLED = "CANCELLED"
 
 
 class EnvelopeFindDataSource(str, Enum):
@@ -352,11 +371,13 @@ class EnvelopeFindVisibility(str, Enum):
 class EnvelopeFindTemplateType(str, Enum):
     PUBLIC = "PUBLIC"
     PRIVATE = "PRIVATE"
+    ORGANISATION = "ORGANISATION"
 
 
 class EnvelopeFindGlobalAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class EnvelopeFindGlobalActionAuth(str, Enum):
@@ -432,6 +453,7 @@ class EnvelopeFindSendStatus(str, Enum):
 class EnvelopeFindAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class EnvelopeFindActionAuth(str, Enum):
@@ -469,6 +491,8 @@ class EnvelopeFindRecipientTypedDict(TypedDict):
     token: str
     document_deleted_at: Nullable[str]
     expired: Nullable[str]
+    expires_at: Nullable[str]
+    expiration_notified_at: Nullable[str]
     signed_at: Nullable[str]
     auth_options: Nullable[EnvelopeFindRecipientAuthOptionsTypedDict]
     signing_order: Nullable[float]
@@ -501,6 +525,12 @@ class EnvelopeFindRecipient(BaseModel):
     ]
 
     expired: Nullable[str]
+
+    expires_at: Annotated[Nullable[str], pydantic.Field(alias="expiresAt")]
+
+    expiration_notified_at: Annotated[
+        Nullable[str], pydantic.Field(alias="expirationNotifiedAt")
+    ]
 
     signed_at: Annotated[Nullable[str], pydantic.Field(alias="signedAt")]
 

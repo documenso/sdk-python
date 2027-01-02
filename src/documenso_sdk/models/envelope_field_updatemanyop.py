@@ -23,6 +23,13 @@ class EnvelopeFieldUpdateManyTypeDropdownRequest1(str, Enum):
     DROPDOWN = "DROPDOWN"
 
 
+class EnvelopeFieldUpdateManyOverflowDropdown(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class EnvelopeFieldUpdateManyTypeDropdownRequest2(str, Enum):
     DROPDOWN = "dropdown"
 
@@ -42,6 +49,7 @@ class EnvelopeFieldUpdateManyFieldMetaDropdownRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowDropdown]
     values: NotRequired[List[EnvelopeFieldUpdateManyValueDropdownTypedDict]]
     default_value: NotRequired[str]
 
@@ -59,6 +67,8 @@ class EnvelopeFieldUpdateManyFieldMetaDropdownRequest(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowDropdown] = None
+
     values: Optional[List[EnvelopeFieldUpdateManyValueDropdown]] = None
 
     default_value: Annotated[Optional[str], pydantic.Field(alias="defaultValue")] = None
@@ -72,6 +82,7 @@ class EnvelopeFieldUpdateManyFieldMetaDropdownRequest(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "values",
                 "defaultValue",
             ]
@@ -90,11 +101,13 @@ class EnvelopeFieldUpdateManyFieldMetaDropdownRequest(BaseModel):
         return m
 
 
-class DataDropdownTypedDict(TypedDict):
+class EnvelopeFieldUpdateManyDataDropdownTypedDict(TypedDict):
     type: EnvelopeFieldUpdateManyTypeDropdownRequest1
     id: float
     field_meta: NotRequired[EnvelopeFieldUpdateManyFieldMetaDropdownRequestTypedDict]
     envelope_item_id: NotRequired[str]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
     page: NotRequired[float]
     position_x: NotRequired[float]
     position_y: NotRequired[float]
@@ -102,7 +115,7 @@ class DataDropdownTypedDict(TypedDict):
     height: NotRequired[float]
 
 
-class DataDropdown(BaseModel):
+class EnvelopeFieldUpdateManyDataDropdown(BaseModel):
     type: EnvelopeFieldUpdateManyTypeDropdownRequest1
 
     id: float
@@ -115,6 +128,12 @@ class DataDropdown(BaseModel):
     envelope_item_id: Annotated[
         Optional[str], pydantic.Field(alias="envelopeItemId")
     ] = None
+
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
 
     page: Optional[float] = None
 
@@ -132,6 +151,8 @@ class DataDropdown(BaseModel):
             [
                 "fieldMeta",
                 "envelopeItemId",
+                "groupId",
+                "externalId",
                 "page",
                 "positionX",
                 "positionY",
@@ -139,15 +160,24 @@ class DataDropdown(BaseModel):
                 "height",
             ]
         )
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -155,6 +185,13 @@ class DataDropdown(BaseModel):
 
 class EnvelopeFieldUpdateManyTypeCheckboxRequest1(str, Enum):
     CHECKBOX = "CHECKBOX"
+
+
+class EnvelopeFieldUpdateManyOverflowCheckbox(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeFieldUpdateManyTypeCheckboxRequest2(str, Enum):
@@ -187,6 +224,8 @@ class EnvelopeFieldUpdateManyFieldMetaCheckboxRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowCheckbox]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[EnvelopeFieldUpdateManyValueCheckboxTypedDict]]
     validation_rule: NotRequired[str]
     validation_length: NotRequired[float]
@@ -205,6 +244,12 @@ class EnvelopeFieldUpdateManyFieldMetaCheckboxRequest(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowCheckbox] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
 
     values: Optional[List[EnvelopeFieldUpdateManyValueCheckbox]] = None
 
@@ -229,31 +274,44 @@ class EnvelopeFieldUpdateManyFieldMetaCheckboxRequest(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "validationRule",
                 "validationLength",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
 
 
-class DataCheckboxTypedDict(TypedDict):
+class EnvelopeFieldUpdateManyDataCheckboxTypedDict(TypedDict):
     type: EnvelopeFieldUpdateManyTypeCheckboxRequest1
     id: float
     field_meta: NotRequired[EnvelopeFieldUpdateManyFieldMetaCheckboxRequestTypedDict]
     envelope_item_id: NotRequired[str]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
     page: NotRequired[float]
     position_x: NotRequired[float]
     position_y: NotRequired[float]
@@ -261,7 +319,7 @@ class DataCheckboxTypedDict(TypedDict):
     height: NotRequired[float]
 
 
-class DataCheckbox(BaseModel):
+class EnvelopeFieldUpdateManyDataCheckbox(BaseModel):
     type: EnvelopeFieldUpdateManyTypeCheckboxRequest1
 
     id: float
@@ -274,6 +332,12 @@ class DataCheckbox(BaseModel):
     envelope_item_id: Annotated[
         Optional[str], pydantic.Field(alias="envelopeItemId")
     ] = None
+
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
 
     page: Optional[float] = None
 
@@ -291,6 +355,8 @@ class DataCheckbox(BaseModel):
             [
                 "fieldMeta",
                 "envelopeItemId",
+                "groupId",
+                "externalId",
                 "page",
                 "positionX",
                 "positionY",
@@ -298,15 +364,24 @@ class DataCheckbox(BaseModel):
                 "height",
             ]
         )
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -314,6 +389,13 @@ class DataCheckbox(BaseModel):
 
 class EnvelopeFieldUpdateManyTypeRadioRequest1(str, Enum):
     RADIO = "RADIO"
+
+
+class EnvelopeFieldUpdateManyOverflowRadio(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeFieldUpdateManyTypeRadioRequest2(str, Enum):
@@ -346,6 +428,8 @@ class EnvelopeFieldUpdateManyFieldMetaRadioRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowRadio]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[EnvelopeFieldUpdateManyValueRadioTypedDict]]
     direction: NotRequired[EnvelopeFieldUpdateManyDirectionRadio]
 
@@ -363,6 +447,12 @@ class EnvelopeFieldUpdateManyFieldMetaRadioRequest(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowRadio] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
+
     values: Optional[List[EnvelopeFieldUpdateManyValueRadio]] = None
 
     direction: Optional[EnvelopeFieldUpdateManyDirectionRadio] = (
@@ -378,29 +468,42 @@ class EnvelopeFieldUpdateManyFieldMetaRadioRequest(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
 
 
-class DataRadioTypedDict(TypedDict):
+class EnvelopeFieldUpdateManyDataRadioTypedDict(TypedDict):
     type: EnvelopeFieldUpdateManyTypeRadioRequest1
     id: float
     field_meta: NotRequired[EnvelopeFieldUpdateManyFieldMetaRadioRequestTypedDict]
     envelope_item_id: NotRequired[str]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
     page: NotRequired[float]
     position_x: NotRequired[float]
     position_y: NotRequired[float]
@@ -408,7 +511,7 @@ class DataRadioTypedDict(TypedDict):
     height: NotRequired[float]
 
 
-class DataRadio(BaseModel):
+class EnvelopeFieldUpdateManyDataRadio(BaseModel):
     type: EnvelopeFieldUpdateManyTypeRadioRequest1
 
     id: float
@@ -421,6 +524,12 @@ class DataRadio(BaseModel):
     envelope_item_id: Annotated[
         Optional[str], pydantic.Field(alias="envelopeItemId")
     ] = None
+
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
 
     page: Optional[float] = None
 
@@ -438,6 +547,8 @@ class DataRadio(BaseModel):
             [
                 "fieldMeta",
                 "envelopeItemId",
+                "groupId",
+                "externalId",
                 "page",
                 "positionX",
                 "positionY",
@@ -445,15 +556,24 @@ class DataRadio(BaseModel):
                 "height",
             ]
         )
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -461,6 +581,13 @@ class DataRadio(BaseModel):
 
 class EnvelopeFieldUpdateManyTypeNumberRequest1(str, Enum):
     NUMBER = "NUMBER"
+
+
+class EnvelopeFieldUpdateManyOverflowNumber(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeFieldUpdateManyTypeNumberRequest2(str, Enum):
@@ -486,6 +613,7 @@ class EnvelopeFieldUpdateManyFieldMetaNumberRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowNumber]
     number_format: NotRequired[Nullable[str]]
     value: NotRequired[str]
     min_value: NotRequired[Nullable[float]]
@@ -508,6 +636,8 @@ class EnvelopeFieldUpdateManyFieldMetaNumberRequest(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowNumber] = None
 
     number_format: Annotated[
         OptionalNullable[str], pydantic.Field(alias="numberFormat")
@@ -550,6 +680,7 @@ class EnvelopeFieldUpdateManyFieldMetaNumberRequest(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "numberFormat",
                 "value",
                 "minValue",
@@ -592,11 +723,13 @@ class EnvelopeFieldUpdateManyFieldMetaNumberRequest(BaseModel):
         return m
 
 
-class DataNumberTypedDict(TypedDict):
+class EnvelopeFieldUpdateManyDataNumberTypedDict(TypedDict):
     type: EnvelopeFieldUpdateManyTypeNumberRequest1
     id: float
     field_meta: NotRequired[EnvelopeFieldUpdateManyFieldMetaNumberRequestTypedDict]
     envelope_item_id: NotRequired[str]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
     page: NotRequired[float]
     position_x: NotRequired[float]
     position_y: NotRequired[float]
@@ -604,7 +737,7 @@ class DataNumberTypedDict(TypedDict):
     height: NotRequired[float]
 
 
-class DataNumber(BaseModel):
+class EnvelopeFieldUpdateManyDataNumber(BaseModel):
     type: EnvelopeFieldUpdateManyTypeNumberRequest1
 
     id: float
@@ -617,6 +750,12 @@ class DataNumber(BaseModel):
     envelope_item_id: Annotated[
         Optional[str], pydantic.Field(alias="envelopeItemId")
     ] = None
+
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
 
     page: Optional[float] = None
 
@@ -634,6 +773,8 @@ class DataNumber(BaseModel):
             [
                 "fieldMeta",
                 "envelopeItemId",
+                "groupId",
+                "externalId",
                 "page",
                 "positionX",
                 "positionY",
@@ -641,15 +782,24 @@ class DataNumber(BaseModel):
                 "height",
             ]
         )
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -657,6 +807,13 @@ class DataNumber(BaseModel):
 
 class EnvelopeFieldUpdateManyTypeTextRequest1(str, Enum):
     TEXT = "TEXT"
+
+
+class EnvelopeFieldUpdateManyOverflowText(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeFieldUpdateManyTypeTextRequest2(str, Enum):
@@ -682,6 +839,7 @@ class EnvelopeFieldUpdateManyFieldMetaTextRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowText]
     text: NotRequired[str]
     character_limit: NotRequired[float]
     text_align: NotRequired[EnvelopeFieldUpdateManyTextAlignText]
@@ -702,6 +860,8 @@ class EnvelopeFieldUpdateManyFieldMetaTextRequest(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowText] = None
 
     text: Optional[str] = None
 
@@ -736,6 +896,7 @@ class EnvelopeFieldUpdateManyFieldMetaTextRequest(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "text",
                 "characterLimit",
                 "textAlign",
@@ -767,11 +928,13 @@ class EnvelopeFieldUpdateManyFieldMetaTextRequest(BaseModel):
         return m
 
 
-class DataTextTypedDict(TypedDict):
+class EnvelopeFieldUpdateManyDataTextTypedDict(TypedDict):
     type: EnvelopeFieldUpdateManyTypeTextRequest1
     id: float
     field_meta: NotRequired[EnvelopeFieldUpdateManyFieldMetaTextRequestTypedDict]
     envelope_item_id: NotRequired[str]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
     page: NotRequired[float]
     position_x: NotRequired[float]
     position_y: NotRequired[float]
@@ -779,7 +942,7 @@ class DataTextTypedDict(TypedDict):
     height: NotRequired[float]
 
 
-class DataText(BaseModel):
+class EnvelopeFieldUpdateManyDataText(BaseModel):
     type: EnvelopeFieldUpdateManyTypeTextRequest1
 
     id: float
@@ -792,6 +955,12 @@ class DataText(BaseModel):
     envelope_item_id: Annotated[
         Optional[str], pydantic.Field(alias="envelopeItemId")
     ] = None
+
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
 
     page: Optional[float] = None
 
@@ -809,6 +978,8 @@ class DataText(BaseModel):
             [
                 "fieldMeta",
                 "envelopeItemId",
+                "groupId",
+                "externalId",
                 "page",
                 "positionX",
                 "positionY",
@@ -816,15 +987,24 @@ class DataText(BaseModel):
                 "height",
             ]
         )
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -832,6 +1012,13 @@ class DataText(BaseModel):
 
 class EnvelopeFieldUpdateManyTypeDateRequest1(str, Enum):
     DATE = "DATE"
+
+
+class EnvelopeFieldUpdateManyOverflowDate(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeFieldUpdateManyTypeDateRequest2(str, Enum):
@@ -851,6 +1038,7 @@ class EnvelopeFieldUpdateManyFieldMetaDateRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowDate]
     text_align: NotRequired[EnvelopeFieldUpdateManyTextAlignDate]
 
 
@@ -867,6 +1055,10 @@ class EnvelopeFieldUpdateManyFieldMetaDateRequest(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowDate] = (
+        EnvelopeFieldUpdateManyOverflowDate.AUTO
+    )
+
     text_align: Annotated[
         Optional[EnvelopeFieldUpdateManyTextAlignDate],
         pydantic.Field(alias="textAlign"),
@@ -875,7 +1067,15 @@ class EnvelopeFieldUpdateManyFieldMetaDateRequest(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -891,11 +1091,13 @@ class EnvelopeFieldUpdateManyFieldMetaDateRequest(BaseModel):
         return m
 
 
-class DataDateTypedDict(TypedDict):
+class EnvelopeFieldUpdateManyDataDateTypedDict(TypedDict):
     type: EnvelopeFieldUpdateManyTypeDateRequest1
     id: float
     field_meta: NotRequired[EnvelopeFieldUpdateManyFieldMetaDateRequestTypedDict]
     envelope_item_id: NotRequired[str]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
     page: NotRequired[float]
     position_x: NotRequired[float]
     position_y: NotRequired[float]
@@ -903,7 +1105,7 @@ class DataDateTypedDict(TypedDict):
     height: NotRequired[float]
 
 
-class DataDate(BaseModel):
+class EnvelopeFieldUpdateManyDataDate(BaseModel):
     type: EnvelopeFieldUpdateManyTypeDateRequest1
 
     id: float
@@ -916,6 +1118,12 @@ class DataDate(BaseModel):
     envelope_item_id: Annotated[
         Optional[str], pydantic.Field(alias="envelopeItemId")
     ] = None
+
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
 
     page: Optional[float] = None
 
@@ -933,6 +1141,8 @@ class DataDate(BaseModel):
             [
                 "fieldMeta",
                 "envelopeItemId",
+                "groupId",
+                "externalId",
                 "page",
                 "positionX",
                 "positionY",
@@ -940,15 +1150,24 @@ class DataDate(BaseModel):
                 "height",
             ]
         )
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -956,6 +1175,13 @@ class DataDate(BaseModel):
 
 class EnvelopeFieldUpdateManyTypeEmailRequest1(str, Enum):
     EMAIL = "EMAIL"
+
+
+class EnvelopeFieldUpdateManyOverflowEmail(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeFieldUpdateManyTypeEmailRequest2(str, Enum):
@@ -975,6 +1201,7 @@ class EnvelopeFieldUpdateManyFieldMetaEmailRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowEmail]
     text_align: NotRequired[EnvelopeFieldUpdateManyTextAlignEmail]
 
 
@@ -991,6 +1218,10 @@ class EnvelopeFieldUpdateManyFieldMetaEmailRequest(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowEmail] = (
+        EnvelopeFieldUpdateManyOverflowEmail.AUTO
+    )
+
     text_align: Annotated[
         Optional[EnvelopeFieldUpdateManyTextAlignEmail],
         pydantic.Field(alias="textAlign"),
@@ -999,7 +1230,15 @@ class EnvelopeFieldUpdateManyFieldMetaEmailRequest(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1015,11 +1254,13 @@ class EnvelopeFieldUpdateManyFieldMetaEmailRequest(BaseModel):
         return m
 
 
-class DataEmailTypedDict(TypedDict):
+class EnvelopeFieldUpdateManyDataEmailTypedDict(TypedDict):
     type: EnvelopeFieldUpdateManyTypeEmailRequest1
     id: float
     field_meta: NotRequired[EnvelopeFieldUpdateManyFieldMetaEmailRequestTypedDict]
     envelope_item_id: NotRequired[str]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
     page: NotRequired[float]
     position_x: NotRequired[float]
     position_y: NotRequired[float]
@@ -1027,7 +1268,7 @@ class DataEmailTypedDict(TypedDict):
     height: NotRequired[float]
 
 
-class DataEmail(BaseModel):
+class EnvelopeFieldUpdateManyDataEmail(BaseModel):
     type: EnvelopeFieldUpdateManyTypeEmailRequest1
 
     id: float
@@ -1040,6 +1281,12 @@ class DataEmail(BaseModel):
     envelope_item_id: Annotated[
         Optional[str], pydantic.Field(alias="envelopeItemId")
     ] = None
+
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
 
     page: Optional[float] = None
 
@@ -1057,6 +1304,8 @@ class DataEmail(BaseModel):
             [
                 "fieldMeta",
                 "envelopeItemId",
+                "groupId",
+                "externalId",
                 "page",
                 "positionX",
                 "positionY",
@@ -1064,15 +1313,24 @@ class DataEmail(BaseModel):
                 "height",
             ]
         )
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -1080,6 +1338,13 @@ class DataEmail(BaseModel):
 
 class EnvelopeFieldUpdateManyTypeNameRequest1(str, Enum):
     NAME = "NAME"
+
+
+class EnvelopeFieldUpdateManyOverflowName(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeFieldUpdateManyTypeNameRequest2(str, Enum):
@@ -1099,6 +1364,7 @@ class EnvelopeFieldUpdateManyFieldMetaNameRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowName]
     text_align: NotRequired[EnvelopeFieldUpdateManyTextAlignName]
 
 
@@ -1115,6 +1381,8 @@ class EnvelopeFieldUpdateManyFieldMetaNameRequest(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowName] = None
+
     text_align: Annotated[
         Optional[EnvelopeFieldUpdateManyTextAlignName],
         pydantic.Field(alias="textAlign"),
@@ -1123,7 +1391,15 @@ class EnvelopeFieldUpdateManyFieldMetaNameRequest(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1139,11 +1415,13 @@ class EnvelopeFieldUpdateManyFieldMetaNameRequest(BaseModel):
         return m
 
 
-class DataNameTypedDict(TypedDict):
+class EnvelopeFieldUpdateManyDataNameTypedDict(TypedDict):
     type: EnvelopeFieldUpdateManyTypeNameRequest1
     id: float
     field_meta: NotRequired[EnvelopeFieldUpdateManyFieldMetaNameRequestTypedDict]
     envelope_item_id: NotRequired[str]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
     page: NotRequired[float]
     position_x: NotRequired[float]
     position_y: NotRequired[float]
@@ -1151,7 +1429,7 @@ class DataNameTypedDict(TypedDict):
     height: NotRequired[float]
 
 
-class DataName(BaseModel):
+class EnvelopeFieldUpdateManyDataName(BaseModel):
     type: EnvelopeFieldUpdateManyTypeNameRequest1
 
     id: float
@@ -1164,6 +1442,12 @@ class DataName(BaseModel):
     envelope_item_id: Annotated[
         Optional[str], pydantic.Field(alias="envelopeItemId")
     ] = None
+
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
 
     page: Optional[float] = None
 
@@ -1181,6 +1465,8 @@ class DataName(BaseModel):
             [
                 "fieldMeta",
                 "envelopeItemId",
+                "groupId",
+                "externalId",
                 "page",
                 "positionX",
                 "positionY",
@@ -1188,15 +1474,24 @@ class DataName(BaseModel):
                 "height",
             ]
         )
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -1204,6 +1499,13 @@ class DataName(BaseModel):
 
 class EnvelopeFieldUpdateManyTypeInitialsRequest1(str, Enum):
     INITIALS = "INITIALS"
+
+
+class EnvelopeFieldUpdateManyOverflowInitials(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeFieldUpdateManyTypeInitialsRequest2(str, Enum):
@@ -1216,6 +1518,11 @@ class EnvelopeFieldUpdateManyTextAlignInitials(str, Enum):
     RIGHT = "right"
 
 
+class EnvelopeFieldUpdateManyFontFamilyRequest(str, Enum):
+    SANS_SERIF = "sans-serif"
+    HANDWRITING = "handwriting"
+
+
 class EnvelopeFieldUpdateManyFieldMetaInitialsRequestTypedDict(TypedDict):
     type: EnvelopeFieldUpdateManyTypeInitialsRequest2
     label: NotRequired[str]
@@ -1223,7 +1530,9 @@ class EnvelopeFieldUpdateManyFieldMetaInitialsRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowInitials]
     text_align: NotRequired[EnvelopeFieldUpdateManyTextAlignInitials]
+    font_family: NotRequired[EnvelopeFieldUpdateManyFontFamilyRequest]
 
 
 class EnvelopeFieldUpdateManyFieldMetaInitialsRequest(BaseModel):
@@ -1239,15 +1548,31 @@ class EnvelopeFieldUpdateManyFieldMetaInitialsRequest(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowInitials] = None
+
     text_align: Annotated[
         Optional[EnvelopeFieldUpdateManyTextAlignInitials],
         pydantic.Field(alias="textAlign"),
     ] = None
 
+    font_family: Annotated[
+        Optional[EnvelopeFieldUpdateManyFontFamilyRequest],
+        pydantic.Field(alias="fontFamily"),
+    ] = None
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+                "fontFamily",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1263,11 +1588,13 @@ class EnvelopeFieldUpdateManyFieldMetaInitialsRequest(BaseModel):
         return m
 
 
-class DataInitialsTypedDict(TypedDict):
+class EnvelopeFieldUpdateManyDataInitialsTypedDict(TypedDict):
     type: EnvelopeFieldUpdateManyTypeInitialsRequest1
     id: float
     field_meta: NotRequired[EnvelopeFieldUpdateManyFieldMetaInitialsRequestTypedDict]
     envelope_item_id: NotRequired[str]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
     page: NotRequired[float]
     position_x: NotRequired[float]
     position_y: NotRequired[float]
@@ -1275,7 +1602,7 @@ class DataInitialsTypedDict(TypedDict):
     height: NotRequired[float]
 
 
-class DataInitials(BaseModel):
+class EnvelopeFieldUpdateManyDataInitials(BaseModel):
     type: EnvelopeFieldUpdateManyTypeInitialsRequest1
 
     id: float
@@ -1288,6 +1615,12 @@ class DataInitials(BaseModel):
     envelope_item_id: Annotated[
         Optional[str], pydantic.Field(alias="envelopeItemId")
     ] = None
+
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
 
     page: Optional[float] = None
 
@@ -1305,6 +1638,8 @@ class DataInitials(BaseModel):
             [
                 "fieldMeta",
                 "envelopeItemId",
+                "groupId",
+                "externalId",
                 "page",
                 "positionX",
                 "positionY",
@@ -1312,15 +1647,24 @@ class DataInitials(BaseModel):
                 "height",
             ]
         )
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -1330,10 +1674,12 @@ class EnvelopeFieldUpdateManyTypeFreeSignature(str, Enum):
     FREE_SIGNATURE = "FREE_SIGNATURE"
 
 
-class DataFreeSignatureTypedDict(TypedDict):
+class EnvelopeFieldUpdateManyDataFreeSignatureTypedDict(TypedDict):
     type: EnvelopeFieldUpdateManyTypeFreeSignature
     id: float
     envelope_item_id: NotRequired[str]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
     page: NotRequired[float]
     position_x: NotRequired[float]
     position_y: NotRequired[float]
@@ -1341,7 +1687,7 @@ class DataFreeSignatureTypedDict(TypedDict):
     height: NotRequired[float]
 
 
-class DataFreeSignature(BaseModel):
+class EnvelopeFieldUpdateManyDataFreeSignature(BaseModel):
     type: EnvelopeFieldUpdateManyTypeFreeSignature
 
     id: float
@@ -1349,6 +1695,12 @@ class DataFreeSignature(BaseModel):
     envelope_item_id: Annotated[
         Optional[str], pydantic.Field(alias="envelopeItemId")
     ] = None
+
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
 
     page: Optional[float] = None
 
@@ -1363,17 +1715,35 @@ class DataFreeSignature(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["envelopeItemId", "page", "positionX", "positionY", "width", "height"]
+            [
+                "envelopeItemId",
+                "groupId",
+                "externalId",
+                "page",
+                "positionX",
+                "positionY",
+                "width",
+                "height",
+            ]
         )
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -1381,6 +1751,13 @@ class DataFreeSignature(BaseModel):
 
 class EnvelopeFieldUpdateManyTypeSignatureRequest1(str, Enum):
     SIGNATURE = "SIGNATURE"
+
+
+class EnvelopeFieldUpdateManyOverflowSignature(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeFieldUpdateManyTypeSignatureRequest2(str, Enum):
@@ -1394,6 +1771,7 @@ class EnvelopeFieldUpdateManyFieldMetaSignatureRequestTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowSignature]
 
 
 class EnvelopeFieldUpdateManyFieldMetaSignatureRequest(BaseModel):
@@ -1409,10 +1787,14 @@ class EnvelopeFieldUpdateManyFieldMetaSignatureRequest(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowSignature] = (
+        EnvelopeFieldUpdateManyOverflowSignature.AUTO
+    )
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize"]
+            ["label", "placeholder", "required", "readOnly", "fontSize", "overflow"]
         )
         serialized = handler(self)
         m = {}
@@ -1428,11 +1810,13 @@ class EnvelopeFieldUpdateManyFieldMetaSignatureRequest(BaseModel):
         return m
 
 
-class DataSignatureTypedDict(TypedDict):
+class EnvelopeFieldUpdateManyDataSignatureTypedDict(TypedDict):
     type: EnvelopeFieldUpdateManyTypeSignatureRequest1
     id: float
     field_meta: NotRequired[EnvelopeFieldUpdateManyFieldMetaSignatureRequestTypedDict]
     envelope_item_id: NotRequired[str]
+    group_id: NotRequired[Nullable[str]]
+    external_id: NotRequired[Nullable[str]]
     page: NotRequired[float]
     position_x: NotRequired[float]
     position_y: NotRequired[float]
@@ -1440,7 +1824,7 @@ class DataSignatureTypedDict(TypedDict):
     height: NotRequired[float]
 
 
-class DataSignature(BaseModel):
+class EnvelopeFieldUpdateManyDataSignature(BaseModel):
     type: EnvelopeFieldUpdateManyTypeSignatureRequest1
 
     id: float
@@ -1453,6 +1837,12 @@ class DataSignature(BaseModel):
     envelope_item_id: Annotated[
         Optional[str], pydantic.Field(alias="envelopeItemId")
     ] = None
+
+    group_id: Annotated[OptionalNullable[str], pydantic.Field(alias="groupId")] = UNSET
+
+    external_id: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="externalId")
+    ] = UNSET
 
     page: Optional[float] = None
 
@@ -1470,6 +1860,8 @@ class DataSignature(BaseModel):
             [
                 "fieldMeta",
                 "envelopeItemId",
+                "groupId",
+                "externalId",
                 "page",
                 "positionX",
                 "positionY",
@@ -1477,15 +1869,24 @@ class DataSignature(BaseModel):
                 "height",
             ]
         )
+        nullable_fields = set(["groupId", "externalId"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -1494,34 +1895,34 @@ class DataSignature(BaseModel):
 EnvelopeFieldUpdateManyDataUnionTypedDict = TypeAliasType(
     "EnvelopeFieldUpdateManyDataUnionTypedDict",
     Union[
-        DataFreeSignatureTypedDict,
-        DataSignatureTypedDict,
-        DataInitialsTypedDict,
-        DataNameTypedDict,
-        DataEmailTypedDict,
-        DataDateTypedDict,
-        DataTextTypedDict,
-        DataNumberTypedDict,
-        DataRadioTypedDict,
-        DataCheckboxTypedDict,
-        DataDropdownTypedDict,
+        EnvelopeFieldUpdateManyDataFreeSignatureTypedDict,
+        EnvelopeFieldUpdateManyDataSignatureTypedDict,
+        EnvelopeFieldUpdateManyDataInitialsTypedDict,
+        EnvelopeFieldUpdateManyDataNameTypedDict,
+        EnvelopeFieldUpdateManyDataEmailTypedDict,
+        EnvelopeFieldUpdateManyDataDateTypedDict,
+        EnvelopeFieldUpdateManyDataTextTypedDict,
+        EnvelopeFieldUpdateManyDataNumberTypedDict,
+        EnvelopeFieldUpdateManyDataRadioTypedDict,
+        EnvelopeFieldUpdateManyDataCheckboxTypedDict,
+        EnvelopeFieldUpdateManyDataDropdownTypedDict,
     ],
 )
 
 
 EnvelopeFieldUpdateManyDataUnion = Annotated[
     Union[
-        Annotated[DataSignature, Tag("SIGNATURE")],
-        Annotated[DataFreeSignature, Tag("FREE_SIGNATURE")],
-        Annotated[DataInitials, Tag("INITIALS")],
-        Annotated[DataName, Tag("NAME")],
-        Annotated[DataEmail, Tag("EMAIL")],
-        Annotated[DataDate, Tag("DATE")],
-        Annotated[DataText, Tag("TEXT")],
-        Annotated[DataNumber, Tag("NUMBER")],
-        Annotated[DataRadio, Tag("RADIO")],
-        Annotated[DataCheckbox, Tag("CHECKBOX")],
-        Annotated[DataDropdown, Tag("DROPDOWN")],
+        Annotated[EnvelopeFieldUpdateManyDataSignature, Tag("SIGNATURE")],
+        Annotated[EnvelopeFieldUpdateManyDataFreeSignature, Tag("FREE_SIGNATURE")],
+        Annotated[EnvelopeFieldUpdateManyDataInitials, Tag("INITIALS")],
+        Annotated[EnvelopeFieldUpdateManyDataName, Tag("NAME")],
+        Annotated[EnvelopeFieldUpdateManyDataEmail, Tag("EMAIL")],
+        Annotated[EnvelopeFieldUpdateManyDataDate, Tag("DATE")],
+        Annotated[EnvelopeFieldUpdateManyDataText, Tag("TEXT")],
+        Annotated[EnvelopeFieldUpdateManyDataNumber, Tag("NUMBER")],
+        Annotated[EnvelopeFieldUpdateManyDataRadio, Tag("RADIO")],
+        Annotated[EnvelopeFieldUpdateManyDataCheckbox, Tag("CHECKBOX")],
+        Annotated[EnvelopeFieldUpdateManyDataDropdown, Tag("DROPDOWN")],
     ],
     Discriminator(lambda m: get_discriminator(m, "type", "type")),
 ]
@@ -1680,6 +2081,13 @@ class EnvelopeFieldUpdateManyTypeResponse(str, Enum):
     DROPDOWN = "DROPDOWN"
 
 
+class EnvelopeFieldUpdateManyOverflowResponse10(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class EnvelopeFieldUpdateManyFieldMetaTypeDropdown(str, Enum):
     DROPDOWN = "dropdown"
 
@@ -1699,6 +2107,7 @@ class EnvelopeFieldUpdateManyFieldMetaDropdownResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowResponse10]
     values: NotRequired[List[EnvelopeFieldUpdateManyValueResponse3TypedDict]]
     default_value: NotRequired[str]
 
@@ -1716,6 +2125,8 @@ class EnvelopeFieldUpdateManyFieldMetaDropdownResponse(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowResponse10] = None
+
     values: Optional[List[EnvelopeFieldUpdateManyValueResponse3]] = None
 
     default_value: Annotated[Optional[str], pydantic.Field(alias="defaultValue")] = None
@@ -1729,6 +2140,7 @@ class EnvelopeFieldUpdateManyFieldMetaDropdownResponse(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "values",
                 "defaultValue",
             ]
@@ -1745,6 +2157,13 @@ class EnvelopeFieldUpdateManyFieldMetaDropdownResponse(BaseModel):
                     m[k] = val
 
         return m
+
+
+class EnvelopeFieldUpdateManyOverflowResponse9(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeFieldUpdateManyFieldMetaTypeCheckbox(str, Enum):
@@ -1777,6 +2196,8 @@ class EnvelopeFieldUpdateManyFieldMetaCheckboxResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowResponse9]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[EnvelopeFieldUpdateManyValueResponse2TypedDict]]
     validation_rule: NotRequired[str]
     validation_length: NotRequired[float]
@@ -1795,6 +2216,12 @@ class EnvelopeFieldUpdateManyFieldMetaCheckboxResponse(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowResponse9] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
 
     values: Optional[List[EnvelopeFieldUpdateManyValueResponse2]] = None
 
@@ -1819,24 +2246,42 @@ class EnvelopeFieldUpdateManyFieldMetaCheckboxResponse(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "validationRule",
                 "validationLength",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class EnvelopeFieldUpdateManyOverflowResponse8(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeFieldUpdateManyFieldMetaTypeRadio(str, Enum):
@@ -1869,6 +2314,8 @@ class EnvelopeFieldUpdateManyFieldMetaRadioResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowResponse8]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[EnvelopeFieldUpdateManyValueResponse1TypedDict]]
     direction: NotRequired[EnvelopeFieldUpdateManyDirectionResponse1]
 
@@ -1886,6 +2333,12 @@ class EnvelopeFieldUpdateManyFieldMetaRadioResponse(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowResponse8] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
+
     values: Optional[List[EnvelopeFieldUpdateManyValueResponse1]] = None
 
     direction: Optional[EnvelopeFieldUpdateManyDirectionResponse1] = (
@@ -1901,22 +2354,40 @@ class EnvelopeFieldUpdateManyFieldMetaRadioResponse(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class EnvelopeFieldUpdateManyOverflowResponse7(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeFieldUpdateManyFieldMetaTypeNumber(str, Enum):
@@ -1942,6 +2413,7 @@ class EnvelopeFieldUpdateManyFieldMetaNumberResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowResponse7]
     number_format: NotRequired[Nullable[str]]
     value: NotRequired[str]
     min_value: NotRequired[Nullable[float]]
@@ -1964,6 +2436,8 @@ class EnvelopeFieldUpdateManyFieldMetaNumberResponse(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowResponse7] = None
 
     number_format: Annotated[
         OptionalNullable[str], pydantic.Field(alias="numberFormat")
@@ -2006,6 +2480,7 @@ class EnvelopeFieldUpdateManyFieldMetaNumberResponse(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "numberFormat",
                 "value",
                 "minValue",
@@ -2048,6 +2523,13 @@ class EnvelopeFieldUpdateManyFieldMetaNumberResponse(BaseModel):
         return m
 
 
+class EnvelopeFieldUpdateManyOverflowResponse6(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class EnvelopeFieldUpdateManyFieldMetaTypeText(str, Enum):
     TEXT = "text"
 
@@ -2071,6 +2553,7 @@ class EnvelopeFieldUpdateManyFieldMetaTextResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowResponse6]
     text: NotRequired[str]
     character_limit: NotRequired[float]
     text_align: NotRequired[EnvelopeFieldUpdateManyTextAlignResponse5]
@@ -2091,6 +2574,8 @@ class EnvelopeFieldUpdateManyFieldMetaTextResponse(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowResponse6] = None
 
     text: Optional[str] = None
 
@@ -2125,6 +2610,7 @@ class EnvelopeFieldUpdateManyFieldMetaTextResponse(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "text",
                 "characterLimit",
                 "textAlign",
@@ -2156,6 +2642,13 @@ class EnvelopeFieldUpdateManyFieldMetaTextResponse(BaseModel):
         return m
 
 
+class EnvelopeFieldUpdateManyOverflowResponse5(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class EnvelopeFieldUpdateManyFieldMetaTypeDate(str, Enum):
     DATE = "date"
 
@@ -2173,6 +2666,7 @@ class EnvelopeFieldUpdateManyFieldMetaDateResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowResponse5]
     text_align: NotRequired[EnvelopeFieldUpdateManyTextAlignResponse4]
 
 
@@ -2189,6 +2683,10 @@ class EnvelopeFieldUpdateManyFieldMetaDateResponse(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowResponse5] = (
+        EnvelopeFieldUpdateManyOverflowResponse5.AUTO
+    )
+
     text_align: Annotated[
         Optional[EnvelopeFieldUpdateManyTextAlignResponse4],
         pydantic.Field(alias="textAlign"),
@@ -2197,7 +2695,15 @@ class EnvelopeFieldUpdateManyFieldMetaDateResponse(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -2211,6 +2717,13 @@ class EnvelopeFieldUpdateManyFieldMetaDateResponse(BaseModel):
                     m[k] = val
 
         return m
+
+
+class EnvelopeFieldUpdateManyOverflowResponse4(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeFieldUpdateManyFieldMetaTypeEmail(str, Enum):
@@ -2230,6 +2743,7 @@ class EnvelopeFieldUpdateManyFieldMetaEmailResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowResponse4]
     text_align: NotRequired[EnvelopeFieldUpdateManyTextAlignResponse3]
 
 
@@ -2246,6 +2760,10 @@ class EnvelopeFieldUpdateManyFieldMetaEmailResponse(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowResponse4] = (
+        EnvelopeFieldUpdateManyOverflowResponse4.AUTO
+    )
+
     text_align: Annotated[
         Optional[EnvelopeFieldUpdateManyTextAlignResponse3],
         pydantic.Field(alias="textAlign"),
@@ -2254,7 +2772,15 @@ class EnvelopeFieldUpdateManyFieldMetaEmailResponse(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -2268,6 +2794,13 @@ class EnvelopeFieldUpdateManyFieldMetaEmailResponse(BaseModel):
                     m[k] = val
 
         return m
+
+
+class EnvelopeFieldUpdateManyOverflowResponse3(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class EnvelopeFieldUpdateManyFieldMetaTypeName(str, Enum):
@@ -2287,6 +2820,7 @@ class EnvelopeFieldUpdateManyFieldMetaNameResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowResponse3]
     text_align: NotRequired[EnvelopeFieldUpdateManyTextAlignResponse2]
 
 
@@ -2303,6 +2837,8 @@ class EnvelopeFieldUpdateManyFieldMetaNameResponse(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowResponse3] = None
+
     text_align: Annotated[
         Optional[EnvelopeFieldUpdateManyTextAlignResponse2],
         pydantic.Field(alias="textAlign"),
@@ -2311,7 +2847,15 @@ class EnvelopeFieldUpdateManyFieldMetaNameResponse(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -2327,6 +2871,13 @@ class EnvelopeFieldUpdateManyFieldMetaNameResponse(BaseModel):
         return m
 
 
+class EnvelopeFieldUpdateManyOverflowResponse2(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class EnvelopeFieldUpdateManyFieldMetaTypeInitials(str, Enum):
     INITIALS = "initials"
 
@@ -2337,6 +2888,11 @@ class EnvelopeFieldUpdateManyTextAlignResponse1(str, Enum):
     RIGHT = "right"
 
 
+class EnvelopeFieldUpdateManyFontFamilyResponse(str, Enum):
+    SANS_SERIF = "sans-serif"
+    HANDWRITING = "handwriting"
+
+
 class EnvelopeFieldUpdateManyFieldMetaInitialsResponseTypedDict(TypedDict):
     type: EnvelopeFieldUpdateManyFieldMetaTypeInitials
     label: NotRequired[str]
@@ -2344,7 +2900,9 @@ class EnvelopeFieldUpdateManyFieldMetaInitialsResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowResponse2]
     text_align: NotRequired[EnvelopeFieldUpdateManyTextAlignResponse1]
+    font_family: NotRequired[EnvelopeFieldUpdateManyFontFamilyResponse]
 
 
 class EnvelopeFieldUpdateManyFieldMetaInitialsResponse(BaseModel):
@@ -2360,15 +2918,31 @@ class EnvelopeFieldUpdateManyFieldMetaInitialsResponse(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowResponse2] = None
+
     text_align: Annotated[
         Optional[EnvelopeFieldUpdateManyTextAlignResponse1],
         pydantic.Field(alias="textAlign"),
     ] = None
 
+    font_family: Annotated[
+        Optional[EnvelopeFieldUpdateManyFontFamilyResponse],
+        pydantic.Field(alias="fontFamily"),
+    ] = None
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+                "fontFamily",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -2384,6 +2958,13 @@ class EnvelopeFieldUpdateManyFieldMetaInitialsResponse(BaseModel):
         return m
 
 
+class EnvelopeFieldUpdateManyOverflowResponse1(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class EnvelopeFieldUpdateManyFieldMetaTypeSignature(str, Enum):
     SIGNATURE = "signature"
 
@@ -2395,6 +2976,7 @@ class EnvelopeFieldUpdateManyFieldMetaSignatureResponseTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[EnvelopeFieldUpdateManyOverflowResponse1]
 
 
 class EnvelopeFieldUpdateManyFieldMetaSignatureResponse(BaseModel):
@@ -2410,10 +2992,14 @@ class EnvelopeFieldUpdateManyFieldMetaSignatureResponse(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[EnvelopeFieldUpdateManyOverflowResponse1] = (
+        EnvelopeFieldUpdateManyOverflowResponse1.AUTO
+    )
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize"]
+            ["label", "placeholder", "required", "readOnly", "fontSize", "overflow"]
         )
         serialized = handler(self)
         m = {}
@@ -2433,12 +3019,12 @@ EnvelopeFieldUpdateManyFieldMetaUnionTypedDict = TypeAliasType(
     "EnvelopeFieldUpdateManyFieldMetaUnionTypedDict",
     Union[
         EnvelopeFieldUpdateManyFieldMetaSignatureResponseTypedDict,
-        EnvelopeFieldUpdateManyFieldMetaInitialsResponseTypedDict,
         EnvelopeFieldUpdateManyFieldMetaNameResponseTypedDict,
         EnvelopeFieldUpdateManyFieldMetaEmailResponseTypedDict,
         EnvelopeFieldUpdateManyFieldMetaDateResponseTypedDict,
-        EnvelopeFieldUpdateManyFieldMetaRadioResponseTypedDict,
+        EnvelopeFieldUpdateManyFieldMetaInitialsResponseTypedDict,
         EnvelopeFieldUpdateManyFieldMetaDropdownResponseTypedDict,
+        EnvelopeFieldUpdateManyFieldMetaRadioResponseTypedDict,
         EnvelopeFieldUpdateManyFieldMetaCheckboxResponseTypedDict,
         EnvelopeFieldUpdateManyFieldMetaTextResponseTypedDict,
         EnvelopeFieldUpdateManyFieldMetaNumberResponseTypedDict,
@@ -2478,6 +3064,8 @@ class EnvelopeFieldUpdateManyDataResponseTypedDict(TypedDict):
     custom_text: str
     inserted: bool
     field_meta: Nullable[EnvelopeFieldUpdateManyFieldMetaUnionTypedDict]
+    group_id: Nullable[str]
+    external_id: Nullable[str]
     document_id: NotRequired[Nullable[float]]
     template_id: NotRequired[Nullable[float]]
 
@@ -2514,6 +3102,10 @@ class EnvelopeFieldUpdateManyDataResponse(BaseModel):
         pydantic.Field(alias="fieldMeta"),
     ]
 
+    group_id: Annotated[Nullable[str], pydantic.Field(alias="groupId")]
+
+    external_id: Annotated[Nullable[str], pydantic.Field(alias="externalId")]
+
     document_id: Annotated[
         OptionalNullable[float], pydantic.Field(alias="documentId")
     ] = UNSET
@@ -2525,7 +3117,9 @@ class EnvelopeFieldUpdateManyDataResponse(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(["documentId", "templateId"])
-        nullable_fields = set(["fieldMeta", "documentId", "templateId"])
+        nullable_fields = set(
+            ["fieldMeta", "groupId", "externalId", "documentId", "templateId"]
+        )
         serialized = handler(self)
         m = {}
 

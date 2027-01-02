@@ -7,9 +7,13 @@ from documenso_sdk.types import OptionalNullable, UNSET
 from documenso_sdk.utils import get_security_from_env
 from documenso_sdk.utils.unmarshal_json_response import unmarshal_json_response
 from typing import Any, List, Mapping, Optional
+from typing_extensions import deprecated
 
 
 class DocumentSDK(BaseSDK):
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def document_get_many(
         self,
         *,
@@ -21,7 +25,7 @@ class DocumentSDK(BaseSDK):
     ) -> models.DocumentGetManyResponse:
         r"""Get multiple documents
 
-        Retrieve multiple documents by their IDs
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Retrieve multiple documents by their IDs
 
         :param document_ids:
         :param retries: Override the default retry configuration for this method
@@ -118,6 +122,9 @@ class DocumentSDK(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def document_get_many_async(
         self,
         *,
@@ -129,7 +136,7 @@ class DocumentSDK(BaseSDK):
     ) -> models.DocumentGetManyResponse:
         r"""Get multiple documents
 
-        Retrieve multiple documents by their IDs
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Retrieve multiple documents by their IDs
 
         :param document_ids:
         :param retries: Override the default retry configuration for this method
@@ -226,6 +233,9 @@ class DocumentSDK(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def document_download(
         self,
         *,
@@ -240,7 +250,7 @@ class DocumentSDK(BaseSDK):
     ) -> models.DocumentDownloadBetaResponse:
         r"""Download document (beta)
 
-        Get a pre-signed download URL for the original or signed version of a document
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Get a pre-signed download URL for the original or signed version of a document
 
         :param document_id: The ID of the document to download.
         :param version: The version of the document to download. \"signed\" returns the completed document with signatures, \"original\" returns the original uploaded document.
@@ -345,6 +355,9 @@ class DocumentSDK(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def document_download_async(
         self,
         *,
@@ -359,7 +372,7 @@ class DocumentSDK(BaseSDK):
     ) -> models.DocumentDownloadBetaResponse:
         r"""Download document (beta)
 
-        Get a pre-signed download URL for the original or signed version of a document
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Get a pre-signed download URL for the original or signed version of a document
 
         :param document_id: The ID of the document to download.
         :param version: The version of the document to download. \"signed\" returns the completed document with signatures, \"original\" returns the original uploaded document.

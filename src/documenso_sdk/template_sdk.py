@@ -7,9 +7,13 @@ from documenso_sdk.types import OptionalNullable, UNSET
 from documenso_sdk.utils import get_security_from_env
 from documenso_sdk.utils.unmarshal_json_response import unmarshal_json_response
 from typing import Any, List, Mapping, Optional, Union
+from typing_extensions import deprecated
 
 
 class TemplateSDK(BaseSDK):
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def template_get_many(
         self,
         *,
@@ -21,7 +25,7 @@ class TemplateSDK(BaseSDK):
     ) -> models.TemplateGetManyResponse:
         r"""Get multiple templates
 
-        Retrieve multiple templates by their IDs
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Retrieve multiple templates by their IDs
 
         :param template_ids:
         :param retries: Override the default retry configuration for this method
@@ -118,6 +122,9 @@ class TemplateSDK(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def template_get_many_async(
         self,
         *,
@@ -129,7 +136,7 @@ class TemplateSDK(BaseSDK):
     ) -> models.TemplateGetManyResponse:
         r"""Get multiple templates
 
-        Retrieve multiple templates by their IDs
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. Retrieve multiple templates by their IDs
 
         :param template_ids:
         :param retries: Override the default retry configuration for this method
@@ -226,6 +233,9 @@ class TemplateSDK(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     def template_create_template_temporary(
         self,
         *,
@@ -263,7 +273,7 @@ class TemplateSDK(BaseSDK):
     ) -> models.TemplateCreateTemplateTemporaryResponse:
         r"""Create template
 
-        You will need to upload the PDF to the provided URL returned. Note: Once V2 API is released, this will be removed since we will allow direct uploads, instead of using an upload URL.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. You will need to upload the PDF to the provided URL returned. Note: Once V2 API is released, this will be removed since we will allow direct uploads, instead of using an upload URL.
 
         :param title:
         :param folder_id:
@@ -399,6 +409,9 @@ class TemplateSDK(BaseSDK):
 
         raise models.APIError("Unexpected response received", http_res)
 
+    @deprecated(
+        "warning: ** DEPRECATED ** - This will be removed in a future release, please migrate away from it as soon as possible."
+    )
     async def template_create_template_temporary_async(
         self,
         *,
@@ -436,7 +449,7 @@ class TemplateSDK(BaseSDK):
     ) -> models.TemplateCreateTemplateTemporaryResponse:
         r"""Create template
 
-        You will need to upload the PDF to the provided URL returned. Note: Once V2 API is released, this will be removed since we will allow direct uploads, instead of using an upload URL.
+        Deprecated: this endpoint is being replaced by the Envelope API. See https://docs.documenso.com/docs/developers/api/migrate-to-envelopes for the migration guide. You will need to upload the PDF to the provided URL returned. Note: Once V2 API is released, this will be removed since we will allow direct uploads, instead of using an upload URL.
 
         :param title:
         :param folder_id:

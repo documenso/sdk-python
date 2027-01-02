@@ -27,6 +27,7 @@ class DocumentUpdateVisibilityRequest(str, Enum):
 class DocumentUpdateGlobalAccessAuthRequest(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class DocumentUpdateGlobalActionAuthRequest(str, Enum):
@@ -113,12 +114,15 @@ class DocumentUpdateDateFormat(str, Enum):
     YYYY_M_MDD_HH_MM_A = "yyyy-MM-dd hh:mm a"
     YYYY_M_MDD = "yyyy-MM-dd"
     DD_MM_SLASH_YYYY = "dd/MM/yyyy"
+    DD_MM_DASH_YYYY = "dd-MM-yyyy"
     MM_DD_SLASH_YYYY = "MM/dd/yyyy"
     YY_M_MDD = "yy-MM-dd"
     MMMM_DD_COMMA_YYYY = "MMMM dd, yyyy"
     EEEE_MMMM_DD_COMMA_YYYY = "EEEE, MMMM dd, yyyy"
     DD_MM_SLASH_YYYY_HH_MM_A = "dd/MM/yyyy hh:mm a"
     DD_MM_SLASH_YYYY_H_HMM = "dd/MM/yyyy HH:mm"
+    DD_MM_DASH_YYYY_HH_MM_A = "dd-MM-yyyy hh:mm a"
+    DD_MM_DASH_YYYY_H_HMM = "dd-MM-yyyy HH:mm"
     MM_DD_SLASH_YYYY_HH_MM_A = "MM/dd/yyyy hh:mm a"
     MM_DD_SLASH_YYYY_H_HMM = "MM/dd/yyyy HH:mm"
     DD_DOT_MM_DOT_YYYY = "dd.MM.yyyy"
@@ -166,6 +170,8 @@ class DocumentUpdateEmailSettingsTypedDict(TypedDict):
     document_completed: NotRequired[bool]
     document_deleted: NotRequired[bool]
     owner_document_completed: NotRequired[bool]
+    owner_recipient_expired: NotRequired[bool]
+    owner_document_created: NotRequired[bool]
 
 
 class DocumentUpdateEmailSettings(BaseModel):
@@ -197,6 +203,14 @@ class DocumentUpdateEmailSettings(BaseModel):
         Optional[bool], pydantic.Field(alias="ownerDocumentCompleted")
     ] = True
 
+    owner_recipient_expired: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerRecipientExpired")
+    ] = True
+
+    owner_document_created: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerDocumentCreated")
+    ] = True
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
@@ -208,6 +222,8 @@ class DocumentUpdateEmailSettings(BaseModel):
                 "documentCompleted",
                 "documentDeleted",
                 "ownerDocumentCompleted",
+                "ownerRecipientExpired",
+                "ownerDocumentCreated",
             ]
         )
         serialized = handler(self)
@@ -222,6 +238,138 @@ class DocumentUpdateEmailSettings(BaseModel):
                     m[k] = val
 
         return m
+
+
+class DocumentUpdateEnvelopeExpirationPeriod2TypedDict(TypedDict):
+    disabled: bool
+
+
+class DocumentUpdateEnvelopeExpirationPeriod2(BaseModel):
+    disabled: bool
+
+
+class DocumentUpdateEnvelopeExpirationPeriodUnit(str, Enum):
+    DAY = "day"
+    WEEK = "week"
+    MONTH = "month"
+    YEAR = "year"
+
+
+class DocumentUpdateEnvelopeExpirationPeriod1TypedDict(TypedDict):
+    unit: DocumentUpdateEnvelopeExpirationPeriodUnit
+    amount: int
+
+
+class DocumentUpdateEnvelopeExpirationPeriod1(BaseModel):
+    unit: DocumentUpdateEnvelopeExpirationPeriodUnit
+
+    amount: int
+
+
+class DocumentUpdateSendAfter2TypedDict(TypedDict):
+    disabled: bool
+
+
+class DocumentUpdateSendAfter2(BaseModel):
+    disabled: bool
+
+
+DocumentUpdateEnvelopeExpirationPeriodUnionTypedDict = TypeAliasType(
+    "DocumentUpdateEnvelopeExpirationPeriodUnionTypedDict",
+    Union[
+        DocumentUpdateEnvelopeExpirationPeriod2TypedDict,
+        DocumentUpdateEnvelopeExpirationPeriod1TypedDict,
+    ],
+)
+
+
+DocumentUpdateEnvelopeExpirationPeriodUnion = TypeAliasType(
+    "DocumentUpdateEnvelopeExpirationPeriodUnion",
+    Union[
+        DocumentUpdateEnvelopeExpirationPeriod2, DocumentUpdateEnvelopeExpirationPeriod1
+    ],
+)
+
+
+class DocumentUpdateSendAfterUnit(str, Enum):
+    DAY = "day"
+    WEEK = "week"
+    MONTH = "month"
+
+
+class DocumentUpdateSendAfter1TypedDict(TypedDict):
+    unit: DocumentUpdateSendAfterUnit
+    amount: int
+
+
+class DocumentUpdateSendAfter1(BaseModel):
+    unit: DocumentUpdateSendAfterUnit
+
+    amount: int
+
+
+class DocumentUpdateRepeatEvery2TypedDict(TypedDict):
+    disabled: bool
+
+
+class DocumentUpdateRepeatEvery2(BaseModel):
+    disabled: bool
+
+
+DocumentUpdateSendAfterUnionTypedDict = TypeAliasType(
+    "DocumentUpdateSendAfterUnionTypedDict",
+    Union[DocumentUpdateSendAfter2TypedDict, DocumentUpdateSendAfter1TypedDict],
+)
+
+
+DocumentUpdateSendAfterUnion = TypeAliasType(
+    "DocumentUpdateSendAfterUnion",
+    Union[DocumentUpdateSendAfter2, DocumentUpdateSendAfter1],
+)
+
+
+class DocumentUpdateRepeatEveryUnit(str, Enum):
+    DAY = "day"
+    WEEK = "week"
+    MONTH = "month"
+
+
+class DocumentUpdateRepeatEvery1TypedDict(TypedDict):
+    unit: DocumentUpdateRepeatEveryUnit
+    amount: int
+
+
+class DocumentUpdateRepeatEvery1(BaseModel):
+    unit: DocumentUpdateRepeatEveryUnit
+
+    amount: int
+
+
+DocumentUpdateRepeatEveryUnionTypedDict = TypeAliasType(
+    "DocumentUpdateRepeatEveryUnionTypedDict",
+    Union[DocumentUpdateRepeatEvery2TypedDict, DocumentUpdateRepeatEvery1TypedDict],
+)
+
+
+DocumentUpdateRepeatEveryUnion = TypeAliasType(
+    "DocumentUpdateRepeatEveryUnion",
+    Union[DocumentUpdateRepeatEvery2, DocumentUpdateRepeatEvery1],
+)
+
+
+class DocumentUpdateReminderSettingsTypedDict(TypedDict):
+    send_after: DocumentUpdateSendAfterUnionTypedDict
+    repeat_every: DocumentUpdateRepeatEveryUnionTypedDict
+
+
+class DocumentUpdateReminderSettings(BaseModel):
+    send_after: Annotated[
+        DocumentUpdateSendAfterUnion, pydantic.Field(alias="sendAfter")
+    ]
+
+    repeat_every: Annotated[
+        DocumentUpdateRepeatEveryUnion, pydantic.Field(alias="repeatEvery")
+    ]
 
 
 class DocumentUpdateMetaTypedDict(TypedDict):
@@ -240,6 +388,10 @@ class DocumentUpdateMetaTypedDict(TypedDict):
     email_id: NotRequired[Nullable[str]]
     email_reply_to: NotRequired[Nullable[str]]
     email_settings: NotRequired[Nullable[DocumentUpdateEmailSettingsTypedDict]]
+    envelope_expiration_period: NotRequired[
+        Nullable[DocumentUpdateEnvelopeExpirationPeriodUnionTypedDict]
+    ]
+    reminder_settings: NotRequired[Nullable[DocumentUpdateReminderSettingsTypedDict]]
 
 
 class DocumentUpdateMeta(BaseModel):
@@ -293,6 +445,16 @@ class DocumentUpdateMeta(BaseModel):
         pydantic.Field(alias="emailSettings"),
     ] = UNSET
 
+    envelope_expiration_period: Annotated[
+        OptionalNullable[DocumentUpdateEnvelopeExpirationPeriodUnion],
+        pydantic.Field(alias="envelopeExpirationPeriod"),
+    ] = UNSET
+
+    reminder_settings: Annotated[
+        OptionalNullable[DocumentUpdateReminderSettings],
+        pydantic.Field(alias="reminderSettings"),
+    ] = UNSET
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
@@ -312,9 +474,19 @@ class DocumentUpdateMeta(BaseModel):
                 "emailId",
                 "emailReplyTo",
                 "emailSettings",
+                "envelopeExpirationPeriod",
+                "reminderSettings",
             ]
         )
-        nullable_fields = set(["emailId", "emailReplyTo", "emailSettings"])
+        nullable_fields = set(
+            [
+                "emailId",
+                "emailReplyTo",
+                "emailSettings",
+                "envelopeExpirationPeriod",
+                "reminderSettings",
+            ]
+        )
         serialized = handler(self)
         m = {}
 
@@ -506,6 +678,7 @@ class DocumentUpdateStatus(str, Enum):
     PENDING = "PENDING"
     COMPLETED = "COMPLETED"
     REJECTED = "REJECTED"
+    CANCELLED = "CANCELLED"
 
 
 class DocumentUpdateSource(str, Enum):
@@ -517,6 +690,7 @@ class DocumentUpdateSource(str, Enum):
 class DocumentUpdateGlobalAccessAuthResponse(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class DocumentUpdateGlobalActionAuthResponse(str, Enum):

@@ -45,6 +45,7 @@ class EnvelopeRecipientUpdateManyRoleRequest(str, Enum):
 class EnvelopeRecipientUpdateManyAccessAuthRequest(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class EnvelopeRecipientUpdateManyActionAuthRequest(str, Enum):
@@ -60,7 +61,7 @@ class EnvelopeRecipientUpdateManyDataRequestTypedDict(TypedDict):
     email: NotRequired[EnvelopeRecipientUpdateManyEmailUnionTypedDict]
     name: NotRequired[str]
     role: NotRequired[EnvelopeRecipientUpdateManyRoleRequest]
-    signing_order: NotRequired[float]
+    signing_order: NotRequired[int]
     access_auth: NotRequired[List[EnvelopeRecipientUpdateManyAccessAuthRequest]]
     action_auth: NotRequired[List[EnvelopeRecipientUpdateManyActionAuthRequest]]
 
@@ -74,9 +75,7 @@ class EnvelopeRecipientUpdateManyDataRequest(BaseModel):
 
     role: Optional[EnvelopeRecipientUpdateManyRoleRequest] = None
 
-    signing_order: Annotated[Optional[float], pydantic.Field(alias="signingOrder")] = (
-        None
-    )
+    signing_order: Annotated[Optional[int], pydantic.Field(alias="signingOrder")] = None
 
     access_auth: Annotated[
         Optional[List[EnvelopeRecipientUpdateManyAccessAuthRequest]],
@@ -273,6 +272,7 @@ class EnvelopeRecipientUpdateManySendStatus(str, Enum):
 class EnvelopeRecipientUpdateManyAuthOptionsAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class EnvelopeRecipientUpdateManyAuthOptionsActionAuth(str, Enum):
@@ -312,6 +312,8 @@ class EnvelopeRecipientUpdateManyDataResponseTypedDict(TypedDict):
     token: str
     document_deleted_at: Nullable[str]
     expired: Nullable[str]
+    expires_at: Nullable[str]
+    expiration_notified_at: Nullable[str]
     signed_at: Nullable[str]
     auth_options: Nullable[EnvelopeRecipientUpdateManyAuthOptionsTypedDict]
     signing_order: Nullable[float]
@@ -351,6 +353,12 @@ class EnvelopeRecipientUpdateManyDataResponse(BaseModel):
 
     expired: Nullable[str]
 
+    expires_at: Annotated[Nullable[str], pydantic.Field(alias="expiresAt")]
+
+    expiration_notified_at: Annotated[
+        Nullable[str], pydantic.Field(alias="expirationNotifiedAt")
+    ]
+
     signed_at: Annotated[Nullable[str], pydantic.Field(alias="signedAt")]
 
     auth_options: Annotated[
@@ -377,6 +385,8 @@ class EnvelopeRecipientUpdateManyDataResponse(BaseModel):
             [
                 "documentDeletedAt",
                 "expired",
+                "expiresAt",
+                "expirationNotifiedAt",
                 "signedAt",
                 "authOptions",
                 "signingOrder",

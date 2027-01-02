@@ -34,6 +34,14 @@ class DocumentFindQueryParamStatus(str, Enum):
     PENDING = "PENDING"
     COMPLETED = "COMPLETED"
     REJECTED = "REJECTED"
+    CANCELLED = "CANCELLED"
+
+
+class DocumentFindHasExpiredRecipients(str, Enum):
+    r"""Filter for documents that have at least one recipient whose signing link has expired."""
+
+    TRUE = "true"
+    FALSE = "false"
 
 
 class DocumentFindOrderByColumn(str, Enum):
@@ -58,8 +66,10 @@ class DocumentFindRequestTypedDict(TypedDict):
     r"""Filter documents by how it was created."""
     status: NotRequired[DocumentFindQueryParamStatus]
     r"""Filter documents by the current status"""
+    has_expired_recipients: NotRequired[DocumentFindHasExpiredRecipients]
+    r"""Filter for documents that have at least one recipient whose signing link has expired."""
     folder_id: NotRequired[str]
-    r"""Filter documents by folder ID"""
+    r"""Filter documents by folder ID. When omitted, only root-level documents (not in any folder) are returned."""
     order_by_column: NotRequired[DocumentFindOrderByColumn]
     order_by_direction: NotRequired[DocumentFindOrderByDirection]
 
@@ -103,12 +113,19 @@ class DocumentFindRequest(BaseModel):
     ] = None
     r"""Filter documents by the current status"""
 
+    has_expired_recipients: Annotated[
+        Optional[DocumentFindHasExpiredRecipients],
+        pydantic.Field(alias="hasExpiredRecipients"),
+        FieldMetadata(query=QueryParamMetadata(style="form", explode=True)),
+    ] = None
+    r"""Filter for documents that have at least one recipient whose signing link has expired."""
+
     folder_id: Annotated[
         Optional[str],
         pydantic.Field(alias="folderId"),
         FieldMetadata(query=QueryParamMetadata(style="form", explode=True)),
     ] = None
-    r"""Filter documents by folder ID"""
+    r"""Filter documents by folder ID. When omitted, only root-level documents (not in any folder) are returned."""
 
     order_by_column: Annotated[
         Optional[DocumentFindOrderByColumn],
@@ -132,6 +149,7 @@ class DocumentFindRequest(BaseModel):
                 "templateId",
                 "source",
                 "status",
+                "hasExpiredRecipients",
                 "folderId",
                 "orderByColumn",
                 "orderByDirection",
@@ -322,6 +340,7 @@ class DocumentFindDataStatus(str, Enum):
     PENDING = "PENDING"
     COMPLETED = "COMPLETED"
     REJECTED = "REJECTED"
+    CANCELLED = "CANCELLED"
 
 
 class DocumentFindDataSource(str, Enum):
@@ -333,6 +352,7 @@ class DocumentFindDataSource(str, Enum):
 class DocumentFindGlobalAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class DocumentFindGlobalActionAuth(str, Enum):
@@ -422,6 +442,7 @@ class DocumentFindSendStatus(str, Enum):
 class DocumentFindAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class DocumentFindActionAuth(str, Enum):
@@ -459,6 +480,8 @@ class DocumentFindRecipientTypedDict(TypedDict):
     token: str
     document_deleted_at: Nullable[str]
     expired: Nullable[str]
+    expires_at: Nullable[str]
+    expiration_notified_at: Nullable[str]
     signed_at: Nullable[str]
     auth_options: Nullable[DocumentFindRecipientAuthOptionsTypedDict]
     signing_order: Nullable[float]
@@ -494,6 +517,12 @@ class DocumentFindRecipient(BaseModel):
 
     expired: Nullable[str]
 
+    expires_at: Annotated[Nullable[str], pydantic.Field(alias="expiresAt")]
+
+    expiration_notified_at: Annotated[
+        Nullable[str], pydantic.Field(alias="expirationNotifiedAt")
+    ]
+
     signed_at: Annotated[Nullable[str], pydantic.Field(alias="signedAt")]
 
     auth_options: Annotated[
@@ -519,6 +548,8 @@ class DocumentFindRecipient(BaseModel):
             [
                 "documentDeletedAt",
                 "expired",
+                "expiresAt",
+                "expirationNotifiedAt",
                 "signedAt",
                 "authOptions",
                 "signingOrder",

@@ -30,6 +30,7 @@ class RecipientUpdateTemplateRecipientRoleRequest(str, Enum):
 class RecipientUpdateTemplateRecipientAccessAuthRequest(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class RecipientUpdateTemplateRecipientActionAuthRequest(str, Enum):
@@ -45,7 +46,7 @@ class RecipientUpdateTemplateRecipientRecipientTypedDict(TypedDict):
     email: NotRequired[str]
     name: NotRequired[str]
     role: NotRequired[RecipientUpdateTemplateRecipientRoleRequest]
-    signing_order: NotRequired[float]
+    signing_order: NotRequired[int]
     access_auth: NotRequired[List[RecipientUpdateTemplateRecipientAccessAuthRequest]]
     action_auth: NotRequired[List[RecipientUpdateTemplateRecipientActionAuthRequest]]
 
@@ -59,9 +60,7 @@ class RecipientUpdateTemplateRecipientRecipient(BaseModel):
 
     role: Optional[RecipientUpdateTemplateRecipientRoleRequest] = None
 
-    signing_order: Annotated[Optional[float], pydantic.Field(alias="signingOrder")] = (
-        None
-    )
+    signing_order: Annotated[Optional[int], pydantic.Field(alias="signingOrder")] = None
 
     access_auth: Annotated[
         Optional[List[RecipientUpdateTemplateRecipientAccessAuthRequest]],
@@ -260,6 +259,7 @@ class RecipientUpdateTemplateRecipientSendStatus(str, Enum):
 class RecipientUpdateTemplateRecipientAuthOptionsAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class RecipientUpdateTemplateRecipientAuthOptionsActionAuth(str, Enum):
@@ -301,6 +301,13 @@ class RecipientUpdateTemplateRecipientType(str, Enum):
     DROPDOWN = "DROPDOWN"
 
 
+class RecipientUpdateTemplateRecipientOverflow10(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class RecipientUpdateTemplateRecipientTypeDropdown(str, Enum):
     DROPDOWN = "dropdown"
 
@@ -320,6 +327,7 @@ class RecipientUpdateTemplateRecipientFieldMetaDropdownTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[RecipientUpdateTemplateRecipientOverflow10]
     values: NotRequired[List[RecipientUpdateTemplateRecipientValue3TypedDict]]
     default_value: NotRequired[str]
 
@@ -337,6 +345,8 @@ class RecipientUpdateTemplateRecipientFieldMetaDropdown(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[RecipientUpdateTemplateRecipientOverflow10] = None
+
     values: Optional[List[RecipientUpdateTemplateRecipientValue3]] = None
 
     default_value: Annotated[Optional[str], pydantic.Field(alias="defaultValue")] = None
@@ -350,6 +360,7 @@ class RecipientUpdateTemplateRecipientFieldMetaDropdown(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "values",
                 "defaultValue",
             ]
@@ -366,6 +377,13 @@ class RecipientUpdateTemplateRecipientFieldMetaDropdown(BaseModel):
                     m[k] = val
 
         return m
+
+
+class RecipientUpdateTemplateRecipientOverflow9(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class RecipientUpdateTemplateRecipientTypeCheckbox(str, Enum):
@@ -398,6 +416,8 @@ class RecipientUpdateTemplateRecipientFieldMetaCheckboxTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[RecipientUpdateTemplateRecipientOverflow9]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[RecipientUpdateTemplateRecipientValue2TypedDict]]
     validation_rule: NotRequired[str]
     validation_length: NotRequired[float]
@@ -416,6 +436,12 @@ class RecipientUpdateTemplateRecipientFieldMetaCheckbox(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[RecipientUpdateTemplateRecipientOverflow9] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
 
     values: Optional[List[RecipientUpdateTemplateRecipientValue2]] = None
 
@@ -440,24 +466,42 @@ class RecipientUpdateTemplateRecipientFieldMetaCheckbox(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "validationRule",
                 "validationLength",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class RecipientUpdateTemplateRecipientOverflow8(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class RecipientUpdateTemplateRecipientTypeRadio(str, Enum):
@@ -490,6 +534,8 @@ class RecipientUpdateTemplateRecipientFieldMetaRadioTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[RecipientUpdateTemplateRecipientOverflow8]
+    hide_label: NotRequired[Nullable[bool]]
     values: NotRequired[List[RecipientUpdateTemplateRecipientValue1TypedDict]]
     direction: NotRequired[RecipientUpdateTemplateRecipientDirection1]
 
@@ -507,6 +553,12 @@ class RecipientUpdateTemplateRecipientFieldMetaRadio(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[RecipientUpdateTemplateRecipientOverflow8] = None
+
+    hide_label: Annotated[OptionalNullable[bool], pydantic.Field(alias="hideLabel")] = (
+        UNSET
+    )
+
     values: Optional[List[RecipientUpdateTemplateRecipientValue1]] = None
 
     direction: Optional[RecipientUpdateTemplateRecipientDirection1] = (
@@ -522,22 +574,40 @@ class RecipientUpdateTemplateRecipientFieldMetaRadio(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
+                "hideLabel",
                 "values",
                 "direction",
             ]
         )
+        nullable_fields = set(["hideLabel"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
+
+
+class RecipientUpdateTemplateRecipientOverflow7(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class RecipientUpdateTemplateRecipientTypeNumber(str, Enum):
@@ -563,6 +633,7 @@ class RecipientUpdateTemplateRecipientFieldMetaNumberTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[RecipientUpdateTemplateRecipientOverflow7]
     number_format: NotRequired[Nullable[str]]
     value: NotRequired[str]
     min_value: NotRequired[Nullable[float]]
@@ -587,6 +658,8 @@ class RecipientUpdateTemplateRecipientFieldMetaNumber(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[RecipientUpdateTemplateRecipientOverflow7] = None
 
     number_format: Annotated[
         OptionalNullable[str], pydantic.Field(alias="numberFormat")
@@ -629,6 +702,7 @@ class RecipientUpdateTemplateRecipientFieldMetaNumber(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "numberFormat",
                 "value",
                 "minValue",
@@ -671,6 +745,13 @@ class RecipientUpdateTemplateRecipientFieldMetaNumber(BaseModel):
         return m
 
 
+class RecipientUpdateTemplateRecipientOverflow6(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class RecipientUpdateTemplateRecipientTypeText(str, Enum):
     TEXT = "text"
 
@@ -694,6 +775,7 @@ class RecipientUpdateTemplateRecipientFieldMetaTextTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[RecipientUpdateTemplateRecipientOverflow6]
     text: NotRequired[str]
     character_limit: NotRequired[float]
     text_align: NotRequired[RecipientUpdateTemplateRecipientTextAlign5]
@@ -716,6 +798,8 @@ class RecipientUpdateTemplateRecipientFieldMetaText(BaseModel):
     read_only: Annotated[Optional[bool], pydantic.Field(alias="readOnly")] = None
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
+
+    overflow: Optional[RecipientUpdateTemplateRecipientOverflow6] = None
 
     text: Optional[str] = None
 
@@ -750,6 +834,7 @@ class RecipientUpdateTemplateRecipientFieldMetaText(BaseModel):
                 "required",
                 "readOnly",
                 "fontSize",
+                "overflow",
                 "text",
                 "characterLimit",
                 "textAlign",
@@ -781,6 +866,13 @@ class RecipientUpdateTemplateRecipientFieldMetaText(BaseModel):
         return m
 
 
+class RecipientUpdateTemplateRecipientOverflow5(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class RecipientUpdateTemplateRecipientTypeDate(str, Enum):
     DATE = "date"
 
@@ -798,6 +890,7 @@ class RecipientUpdateTemplateRecipientFieldMetaDateTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[RecipientUpdateTemplateRecipientOverflow5]
     text_align: NotRequired[RecipientUpdateTemplateRecipientTextAlign4]
 
 
@@ -814,6 +907,10 @@ class RecipientUpdateTemplateRecipientFieldMetaDate(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[RecipientUpdateTemplateRecipientOverflow5] = (
+        RecipientUpdateTemplateRecipientOverflow5.AUTO
+    )
+
     text_align: Annotated[
         Optional[RecipientUpdateTemplateRecipientTextAlign4],
         pydantic.Field(alias="textAlign"),
@@ -822,7 +919,15 @@ class RecipientUpdateTemplateRecipientFieldMetaDate(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -836,6 +941,13 @@ class RecipientUpdateTemplateRecipientFieldMetaDate(BaseModel):
                     m[k] = val
 
         return m
+
+
+class RecipientUpdateTemplateRecipientOverflow4(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class RecipientUpdateTemplateRecipientTypeEmail(str, Enum):
@@ -855,6 +967,7 @@ class RecipientUpdateTemplateRecipientFieldMetaEmailTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[RecipientUpdateTemplateRecipientOverflow4]
     text_align: NotRequired[RecipientUpdateTemplateRecipientTextAlign3]
 
 
@@ -871,6 +984,10 @@ class RecipientUpdateTemplateRecipientFieldMetaEmail(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[RecipientUpdateTemplateRecipientOverflow4] = (
+        RecipientUpdateTemplateRecipientOverflow4.AUTO
+    )
+
     text_align: Annotated[
         Optional[RecipientUpdateTemplateRecipientTextAlign3],
         pydantic.Field(alias="textAlign"),
@@ -879,7 +996,15 @@ class RecipientUpdateTemplateRecipientFieldMetaEmail(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -893,6 +1018,13 @@ class RecipientUpdateTemplateRecipientFieldMetaEmail(BaseModel):
                     m[k] = val
 
         return m
+
+
+class RecipientUpdateTemplateRecipientOverflow3(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
 
 
 class RecipientUpdateTemplateRecipientTypeName(str, Enum):
@@ -912,6 +1044,7 @@ class RecipientUpdateTemplateRecipientFieldMetaNameTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[RecipientUpdateTemplateRecipientOverflow3]
     text_align: NotRequired[RecipientUpdateTemplateRecipientTextAlign2]
 
 
@@ -928,6 +1061,8 @@ class RecipientUpdateTemplateRecipientFieldMetaName(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[RecipientUpdateTemplateRecipientOverflow3] = None
+
     text_align: Annotated[
         Optional[RecipientUpdateTemplateRecipientTextAlign2],
         pydantic.Field(alias="textAlign"),
@@ -936,7 +1071,15 @@ class RecipientUpdateTemplateRecipientFieldMetaName(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -952,6 +1095,13 @@ class RecipientUpdateTemplateRecipientFieldMetaName(BaseModel):
         return m
 
 
+class RecipientUpdateTemplateRecipientOverflow2(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class RecipientUpdateTemplateRecipientTypeInitials(str, Enum):
     INITIALS = "initials"
 
@@ -962,6 +1112,11 @@ class RecipientUpdateTemplateRecipientTextAlign1(str, Enum):
     RIGHT = "right"
 
 
+class RecipientUpdateTemplateRecipientFontFamily(str, Enum):
+    SANS_SERIF = "sans-serif"
+    HANDWRITING = "handwriting"
+
+
 class RecipientUpdateTemplateRecipientFieldMetaInitialsTypedDict(TypedDict):
     type: RecipientUpdateTemplateRecipientTypeInitials
     label: NotRequired[str]
@@ -969,7 +1124,9 @@ class RecipientUpdateTemplateRecipientFieldMetaInitialsTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[RecipientUpdateTemplateRecipientOverflow2]
     text_align: NotRequired[RecipientUpdateTemplateRecipientTextAlign1]
+    font_family: NotRequired[RecipientUpdateTemplateRecipientFontFamily]
 
 
 class RecipientUpdateTemplateRecipientFieldMetaInitials(BaseModel):
@@ -985,15 +1142,31 @@ class RecipientUpdateTemplateRecipientFieldMetaInitials(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[RecipientUpdateTemplateRecipientOverflow2] = None
+
     text_align: Annotated[
         Optional[RecipientUpdateTemplateRecipientTextAlign1],
         pydantic.Field(alias="textAlign"),
     ] = None
 
+    font_family: Annotated[
+        Optional[RecipientUpdateTemplateRecipientFontFamily],
+        pydantic.Field(alias="fontFamily"),
+    ] = None
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize", "textAlign"]
+            [
+                "label",
+                "placeholder",
+                "required",
+                "readOnly",
+                "fontSize",
+                "overflow",
+                "textAlign",
+                "fontFamily",
+            ]
         )
         serialized = handler(self)
         m = {}
@@ -1009,6 +1182,13 @@ class RecipientUpdateTemplateRecipientFieldMetaInitials(BaseModel):
         return m
 
 
+class RecipientUpdateTemplateRecipientOverflow1(str, Enum):
+    AUTO = "auto"
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    CROP = "crop"
+
+
 class RecipientUpdateTemplateRecipientTypeSignature(str, Enum):
     SIGNATURE = "signature"
 
@@ -1020,6 +1200,7 @@ class RecipientUpdateTemplateRecipientFieldMetaSignatureTypedDict(TypedDict):
     required: NotRequired[bool]
     read_only: NotRequired[bool]
     font_size: NotRequired[float]
+    overflow: NotRequired[RecipientUpdateTemplateRecipientOverflow1]
 
 
 class RecipientUpdateTemplateRecipientFieldMetaSignature(BaseModel):
@@ -1035,10 +1216,14 @@ class RecipientUpdateTemplateRecipientFieldMetaSignature(BaseModel):
 
     font_size: Annotated[Optional[float], pydantic.Field(alias="fontSize")] = 12
 
+    overflow: Optional[RecipientUpdateTemplateRecipientOverflow1] = (
+        RecipientUpdateTemplateRecipientOverflow1.AUTO
+    )
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
-            ["label", "placeholder", "required", "readOnly", "fontSize"]
+            ["label", "placeholder", "required", "readOnly", "fontSize", "overflow"]
         )
         serialized = handler(self)
         m = {}
@@ -1058,12 +1243,12 @@ RecipientUpdateTemplateRecipientFieldMetaUnionTypedDict = TypeAliasType(
     "RecipientUpdateTemplateRecipientFieldMetaUnionTypedDict",
     Union[
         RecipientUpdateTemplateRecipientFieldMetaSignatureTypedDict,
-        RecipientUpdateTemplateRecipientFieldMetaInitialsTypedDict,
         RecipientUpdateTemplateRecipientFieldMetaNameTypedDict,
         RecipientUpdateTemplateRecipientFieldMetaEmailTypedDict,
         RecipientUpdateTemplateRecipientFieldMetaDateTypedDict,
-        RecipientUpdateTemplateRecipientFieldMetaRadioTypedDict,
+        RecipientUpdateTemplateRecipientFieldMetaInitialsTypedDict,
         RecipientUpdateTemplateRecipientFieldMetaDropdownTypedDict,
+        RecipientUpdateTemplateRecipientFieldMetaRadioTypedDict,
         RecipientUpdateTemplateRecipientFieldMetaCheckboxTypedDict,
         RecipientUpdateTemplateRecipientFieldMetaTextTypedDict,
         RecipientUpdateTemplateRecipientFieldMetaNumberTypedDict,
@@ -1103,6 +1288,8 @@ class RecipientUpdateTemplateRecipientFieldTypedDict(TypedDict):
     custom_text: str
     inserted: bool
     field_meta: Nullable[RecipientUpdateTemplateRecipientFieldMetaUnionTypedDict]
+    group_id: Nullable[str]
+    external_id: Nullable[str]
     document_id: NotRequired[Nullable[float]]
     template_id: NotRequired[Nullable[float]]
 
@@ -1139,6 +1326,10 @@ class RecipientUpdateTemplateRecipientField(BaseModel):
         pydantic.Field(alias="fieldMeta"),
     ]
 
+    group_id: Annotated[Nullable[str], pydantic.Field(alias="groupId")]
+
+    external_id: Annotated[Nullable[str], pydantic.Field(alias="externalId")]
+
     document_id: Annotated[
         OptionalNullable[float], pydantic.Field(alias="documentId")
     ] = UNSET
@@ -1150,7 +1341,9 @@ class RecipientUpdateTemplateRecipientField(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(["documentId", "templateId"])
-        nullable_fields = set(["fieldMeta", "documentId", "templateId"])
+        nullable_fields = set(
+            ["fieldMeta", "groupId", "externalId", "documentId", "templateId"]
+        )
         serialized = handler(self)
         m = {}
 
@@ -1187,6 +1380,8 @@ class RecipientUpdateTemplateRecipientResponseTypedDict(TypedDict):
     token: str
     document_deleted_at: Nullable[str]
     expired: Nullable[str]
+    expires_at: Nullable[str]
+    expiration_notified_at: Nullable[str]
     signed_at: Nullable[str]
     auth_options: Nullable[RecipientUpdateTemplateRecipientAuthOptionsTypedDict]
     signing_order: Nullable[float]
@@ -1230,6 +1425,12 @@ class RecipientUpdateTemplateRecipientResponse(BaseModel):
 
     expired: Nullable[str]
 
+    expires_at: Annotated[Nullable[str], pydantic.Field(alias="expiresAt")]
+
+    expiration_notified_at: Annotated[
+        Nullable[str], pydantic.Field(alias="expirationNotifiedAt")
+    ]
+
     signed_at: Annotated[Nullable[str], pydantic.Field(alias="signedAt")]
 
     auth_options: Annotated[
@@ -1258,6 +1459,8 @@ class RecipientUpdateTemplateRecipientResponse(BaseModel):
             [
                 "documentDeletedAt",
                 "expired",
+                "expiresAt",
+                "expirationNotifiedAt",
                 "signedAt",
                 "authOptions",
                 "signingOrder",

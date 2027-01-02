@@ -39,6 +39,7 @@ class EnvelopeRecipientCreateManyRoleRequest(str, Enum):
 class EnvelopeRecipientCreateManyAccessAuthRequest(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class EnvelopeRecipientCreateManyActionAuthRequest(str, Enum):
@@ -53,7 +54,7 @@ class EnvelopeRecipientCreateManyDataRequestTypedDict(TypedDict):
     email: EnvelopeRecipientCreateManyEmailUnionTypedDict
     name: str
     role: EnvelopeRecipientCreateManyRoleRequest
-    signing_order: NotRequired[float]
+    signing_order: NotRequired[int]
     access_auth: NotRequired[List[EnvelopeRecipientCreateManyAccessAuthRequest]]
     action_auth: NotRequired[List[EnvelopeRecipientCreateManyActionAuthRequest]]
 
@@ -65,9 +66,7 @@ class EnvelopeRecipientCreateManyDataRequest(BaseModel):
 
     role: EnvelopeRecipientCreateManyRoleRequest
 
-    signing_order: Annotated[Optional[float], pydantic.Field(alias="signingOrder")] = (
-        None
-    )
+    signing_order: Annotated[Optional[int], pydantic.Field(alias="signingOrder")] = None
 
     access_auth: Annotated[
         Optional[List[EnvelopeRecipientCreateManyAccessAuthRequest]],
@@ -262,6 +261,7 @@ class EnvelopeRecipientCreateManySendStatus(str, Enum):
 class EnvelopeRecipientCreateManyAuthOptionsAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class EnvelopeRecipientCreateManyAuthOptionsActionAuth(str, Enum):
@@ -301,6 +301,8 @@ class EnvelopeRecipientCreateManyDataResponseTypedDict(TypedDict):
     token: str
     document_deleted_at: Nullable[str]
     expired: Nullable[str]
+    expires_at: Nullable[str]
+    expiration_notified_at: Nullable[str]
     signed_at: Nullable[str]
     auth_options: Nullable[EnvelopeRecipientCreateManyAuthOptionsTypedDict]
     signing_order: Nullable[float]
@@ -337,6 +339,12 @@ class EnvelopeRecipientCreateManyDataResponse(BaseModel):
     ]
 
     expired: Nullable[str]
+
+    expires_at: Annotated[Nullable[str], pydantic.Field(alias="expiresAt")]
+
+    expiration_notified_at: Annotated[
+        Nullable[str], pydantic.Field(alias="expirationNotifiedAt")
+    ]
 
     signed_at: Annotated[Nullable[str], pydantic.Field(alias="signedAt")]
 

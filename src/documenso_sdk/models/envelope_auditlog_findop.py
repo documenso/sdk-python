@@ -20,7 +20,7 @@ from enum import Enum
 import httpx
 import pydantic
 from pydantic import Discriminator, Tag, model_serializer
-from typing import List, Optional, Union
+from typing import Any, Dict, List, Optional, Union
 from typing_extensions import Annotated, NotRequired, TypeAliasType, TypedDict
 
 
@@ -254,18 +254,24 @@ class EnvelopeAuditLogFindBadRequestError(DocumensoError):
         object.__setattr__(self, "data", data)
 
 
-class TypeRecipientDeleted(str, Enum):
-    RECIPIENT_DELETED = "RECIPIENT_DELETED"
+class TypeDocumentRecipientCscSigned(str, Enum):
+    DOCUMENT_RECIPIENT_CSC_SIGNED = "DOCUMENT_RECIPIENT_CSC_SIGNED"
 
 
-class EnvelopeAuditLogFindData32TypedDict(TypedDict):
+class EnvelopeAuditLogFindData41TypedDict(TypedDict):
     recipient_email: str
     recipient_name: str
     recipient_id: float
     recipient_role: str
+    provider_id: str
+    credential_id: str
+    session_id: str
+    num_items_signed: float
+    signature_algorithm: str
+    digest_algorithm: str
 
 
-class EnvelopeAuditLogFindData32(BaseModel):
+class EnvelopeAuditLogFindData41(BaseModel):
     recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
 
     recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
@@ -274,10 +280,597 @@ class EnvelopeAuditLogFindData32(BaseModel):
 
     recipient_role: Annotated[str, pydantic.Field(alias="recipientRole")]
 
+    provider_id: Annotated[str, pydantic.Field(alias="providerId")]
+
+    credential_id: Annotated[str, pydantic.Field(alias="credentialId")]
+
+    session_id: Annotated[str, pydantic.Field(alias="sessionId")]
+
+    num_items_signed: Annotated[float, pydantic.Field(alias="numItemsSigned")]
+
+    signature_algorithm: Annotated[str, pydantic.Field(alias="signatureAlgorithm")]
+
+    digest_algorithm: Annotated[str, pydantic.Field(alias="digestAlgorithm")]
+
+
+class DataDocumentRecipientCscSignedTypedDict(TypedDict):
+    type: TypeDocumentRecipientCscSigned
+    data: EnvelopeAuditLogFindData41TypedDict
+    id: str
+    created_at: str
+    envelope_id: str
+    name: NotRequired[Nullable[str]]
+    email: NotRequired[Nullable[str]]
+    user_id: NotRequired[Nullable[float]]
+    user_agent: NotRequired[Nullable[str]]
+    ip_address: NotRequired[Nullable[str]]
+
+
+class DataDocumentRecipientCscSigned(BaseModel):
+    type: TypeDocumentRecipientCscSigned
+
+    data: EnvelopeAuditLogFindData41
+
+    id: str
+
+    created_at: Annotated[str, pydantic.Field(alias="createdAt")]
+
+    envelope_id: Annotated[str, pydantic.Field(alias="envelopeId")]
+
+    name: OptionalNullable[str] = UNSET
+
+    email: OptionalNullable[str] = UNSET
+
+    user_id: Annotated[OptionalNullable[float], pydantic.Field(alias="userId")] = UNSET
+
+    user_agent: Annotated[OptionalNullable[str], pydantic.Field(alias="userAgent")] = (
+        UNSET
+    )
+
+    ip_address: Annotated[OptionalNullable[str], pydantic.Field(alias="ipAddress")] = (
+        UNSET
+    )
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        nullable_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
+
+            if val != UNSET_SENTINEL:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
+                    m[k] = val
+
+        return m
+
+
+class TypeDocumentRecipientCscAuthorized(str, Enum):
+    DOCUMENT_RECIPIENT_CSC_AUTHORIZED = "DOCUMENT_RECIPIENT_CSC_AUTHORIZED"
+
+
+class EnvelopeAuditLogFindData40TypedDict(TypedDict):
+    recipient_email: str
+    recipient_name: str
+    recipient_id: float
+    recipient_role: str
+    provider_id: str
+    credential_id: str
+    session_id: str
+    sad_expires_at: str
+
+
+class EnvelopeAuditLogFindData40(BaseModel):
+    recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
+
+    recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
+
+    recipient_id: Annotated[float, pydantic.Field(alias="recipientId")]
+
+    recipient_role: Annotated[str, pydantic.Field(alias="recipientRole")]
+
+    provider_id: Annotated[str, pydantic.Field(alias="providerId")]
+
+    credential_id: Annotated[str, pydantic.Field(alias="credentialId")]
+
+    session_id: Annotated[str, pydantic.Field(alias="sessionId")]
+
+    sad_expires_at: Annotated[str, pydantic.Field(alias="sadExpiresAt")]
+
+
+class DataDocumentRecipientCscAuthorizedTypedDict(TypedDict):
+    type: TypeDocumentRecipientCscAuthorized
+    data: EnvelopeAuditLogFindData40TypedDict
+    id: str
+    created_at: str
+    envelope_id: str
+    name: NotRequired[Nullable[str]]
+    email: NotRequired[Nullable[str]]
+    user_id: NotRequired[Nullable[float]]
+    user_agent: NotRequired[Nullable[str]]
+    ip_address: NotRequired[Nullable[str]]
+
+
+class DataDocumentRecipientCscAuthorized(BaseModel):
+    type: TypeDocumentRecipientCscAuthorized
+
+    data: EnvelopeAuditLogFindData40
+
+    id: str
+
+    created_at: Annotated[str, pydantic.Field(alias="createdAt")]
+
+    envelope_id: Annotated[str, pydantic.Field(alias="envelopeId")]
+
+    name: OptionalNullable[str] = UNSET
+
+    email: OptionalNullable[str] = UNSET
+
+    user_id: Annotated[OptionalNullable[float], pydantic.Field(alias="userId")] = UNSET
+
+    user_agent: Annotated[OptionalNullable[str], pydantic.Field(alias="userAgent")] = (
+        UNSET
+    )
+
+    ip_address: Annotated[OptionalNullable[str], pydantic.Field(alias="ipAddress")] = (
+        UNSET
+    )
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        nullable_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
+
+            if val != UNSET_SENTINEL:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
+                    m[k] = val
+
+        return m
+
+
+class TypeDocumentRecipientCscSignRequested(str, Enum):
+    DOCUMENT_RECIPIENT_CSC_SIGN_REQUESTED = "DOCUMENT_RECIPIENT_CSC_SIGN_REQUESTED"
+
+
+class EnvelopeAuditLogFindData39TypedDict(TypedDict):
+    recipient_email: str
+    recipient_name: str
+    recipient_id: float
+    recipient_role: str
+    provider_id: str
+    credential_id: str
+    session_id: str
+    num_signatures: float
+
+
+class EnvelopeAuditLogFindData39(BaseModel):
+    recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
+
+    recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
+
+    recipient_id: Annotated[float, pydantic.Field(alias="recipientId")]
+
+    recipient_role: Annotated[str, pydantic.Field(alias="recipientRole")]
+
+    provider_id: Annotated[str, pydantic.Field(alias="providerId")]
+
+    credential_id: Annotated[str, pydantic.Field(alias="credentialId")]
+
+    session_id: Annotated[str, pydantic.Field(alias="sessionId")]
+
+    num_signatures: Annotated[float, pydantic.Field(alias="numSignatures")]
+
+
+class DataDocumentRecipientCscSignRequestedTypedDict(TypedDict):
+    type: TypeDocumentRecipientCscSignRequested
+    data: EnvelopeAuditLogFindData39TypedDict
+    id: str
+    created_at: str
+    envelope_id: str
+    name: NotRequired[Nullable[str]]
+    email: NotRequired[Nullable[str]]
+    user_id: NotRequired[Nullable[float]]
+    user_agent: NotRequired[Nullable[str]]
+    ip_address: NotRequired[Nullable[str]]
+
+
+class DataDocumentRecipientCscSignRequested(BaseModel):
+    type: TypeDocumentRecipientCscSignRequested
+
+    data: EnvelopeAuditLogFindData39
+
+    id: str
+
+    created_at: Annotated[str, pydantic.Field(alias="createdAt")]
+
+    envelope_id: Annotated[str, pydantic.Field(alias="envelopeId")]
+
+    name: OptionalNullable[str] = UNSET
+
+    email: OptionalNullable[str] = UNSET
+
+    user_id: Annotated[OptionalNullable[float], pydantic.Field(alias="userId")] = UNSET
+
+    user_agent: Annotated[OptionalNullable[str], pydantic.Field(alias="userAgent")] = (
+        UNSET
+    )
+
+    ip_address: Annotated[OptionalNullable[str], pydantic.Field(alias="ipAddress")] = (
+        UNSET
+    )
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        nullable_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
+
+            if val != UNSET_SENTINEL:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
+                    m[k] = val
+
+        return m
+
+
+class TypeDocumentRecipientCscAuthenticationFailed(str, Enum):
+    DOCUMENT_RECIPIENT_CSC_AUTHENTICATION_FAILED = (
+        "DOCUMENT_RECIPIENT_CSC_AUTHENTICATION_FAILED"
+    )
+
+
+class EnvelopeAuditLogFindData38TypedDict(TypedDict):
+    recipient_email: str
+    recipient_name: str
+    recipient_id: float
+    recipient_role: str
+    provider_id: str
+    reason: str
+
+
+class EnvelopeAuditLogFindData38(BaseModel):
+    recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
+
+    recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
+
+    recipient_id: Annotated[float, pydantic.Field(alias="recipientId")]
+
+    recipient_role: Annotated[str, pydantic.Field(alias="recipientRole")]
+
+    provider_id: Annotated[str, pydantic.Field(alias="providerId")]
+
+    reason: str
+
+
+class DataDocumentRecipientCscAuthenticationFailedTypedDict(TypedDict):
+    type: TypeDocumentRecipientCscAuthenticationFailed
+    data: EnvelopeAuditLogFindData38TypedDict
+    id: str
+    created_at: str
+    envelope_id: str
+    name: NotRequired[Nullable[str]]
+    email: NotRequired[Nullable[str]]
+    user_id: NotRequired[Nullable[float]]
+    user_agent: NotRequired[Nullable[str]]
+    ip_address: NotRequired[Nullable[str]]
+
+
+class DataDocumentRecipientCscAuthenticationFailed(BaseModel):
+    type: TypeDocumentRecipientCscAuthenticationFailed
+
+    data: EnvelopeAuditLogFindData38
+
+    id: str
+
+    created_at: Annotated[str, pydantic.Field(alias="createdAt")]
+
+    envelope_id: Annotated[str, pydantic.Field(alias="envelopeId")]
+
+    name: OptionalNullable[str] = UNSET
+
+    email: OptionalNullable[str] = UNSET
+
+    user_id: Annotated[OptionalNullable[float], pydantic.Field(alias="userId")] = UNSET
+
+    user_agent: Annotated[OptionalNullable[str], pydantic.Field(alias="userAgent")] = (
+        UNSET
+    )
+
+    ip_address: Annotated[OptionalNullable[str], pydantic.Field(alias="ipAddress")] = (
+        UNSET
+    )
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        nullable_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
+
+            if val != UNSET_SENTINEL:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
+                    m[k] = val
+
+        return m
+
+
+class TypeDocumentRecipientCscAuthenticated(str, Enum):
+    DOCUMENT_RECIPIENT_CSC_AUTHENTICATED = "DOCUMENT_RECIPIENT_CSC_AUTHENTICATED"
+
+
+class EnvelopeAuditLogFindData37TypedDict(TypedDict):
+    recipient_email: str
+    recipient_name: str
+    recipient_id: float
+    recipient_role: str
+    provider_id: str
+    credential_id: str
+    signature_algorithm: str
+    digest_algorithm: str
+
+
+class EnvelopeAuditLogFindData37(BaseModel):
+    recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
+
+    recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
+
+    recipient_id: Annotated[float, pydantic.Field(alias="recipientId")]
+
+    recipient_role: Annotated[str, pydantic.Field(alias="recipientRole")]
+
+    provider_id: Annotated[str, pydantic.Field(alias="providerId")]
+
+    credential_id: Annotated[str, pydantic.Field(alias="credentialId")]
+
+    signature_algorithm: Annotated[str, pydantic.Field(alias="signatureAlgorithm")]
+
+    digest_algorithm: Annotated[str, pydantic.Field(alias="digestAlgorithm")]
+
+
+class DataDocumentRecipientCscAuthenticatedTypedDict(TypedDict):
+    type: TypeDocumentRecipientCscAuthenticated
+    data: EnvelopeAuditLogFindData37TypedDict
+    id: str
+    created_at: str
+    envelope_id: str
+    name: NotRequired[Nullable[str]]
+    email: NotRequired[Nullable[str]]
+    user_id: NotRequired[Nullable[float]]
+    user_agent: NotRequired[Nullable[str]]
+    ip_address: NotRequired[Nullable[str]]
+
+
+class DataDocumentRecipientCscAuthenticated(BaseModel):
+    type: TypeDocumentRecipientCscAuthenticated
+
+    data: EnvelopeAuditLogFindData37
+
+    id: str
+
+    created_at: Annotated[str, pydantic.Field(alias="createdAt")]
+
+    envelope_id: Annotated[str, pydantic.Field(alias="envelopeId")]
+
+    name: OptionalNullable[str] = UNSET
+
+    email: OptionalNullable[str] = UNSET
+
+    user_id: Annotated[OptionalNullable[float], pydantic.Field(alias="userId")] = UNSET
+
+    user_agent: Annotated[OptionalNullable[str], pydantic.Field(alias="userAgent")] = (
+        UNSET
+    )
+
+    ip_address: Annotated[OptionalNullable[str], pydantic.Field(alias="ipAddress")] = (
+        UNSET
+    )
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        nullable_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
+
+            if val != UNSET_SENTINEL:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
+                    m[k] = val
+
+        return m
+
+
+class TypeDocumentRecipientExpired(str, Enum):
+    DOCUMENT_RECIPIENT_EXPIRED = "DOCUMENT_RECIPIENT_EXPIRED"
+
+
+class EnvelopeAuditLogFindData36TypedDict(TypedDict):
+    recipient_email: str
+    recipient_name: str
+    recipient_id: float
+
+
+class EnvelopeAuditLogFindData36(BaseModel):
+    recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
+
+    recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
+
+    recipient_id: Annotated[float, pydantic.Field(alias="recipientId")]
+
+
+class DataDocumentRecipientExpiredTypedDict(TypedDict):
+    type: TypeDocumentRecipientExpired
+    data: EnvelopeAuditLogFindData36TypedDict
+    id: str
+    created_at: str
+    envelope_id: str
+    name: NotRequired[Nullable[str]]
+    email: NotRequired[Nullable[str]]
+    user_id: NotRequired[Nullable[float]]
+    user_agent: NotRequired[Nullable[str]]
+    ip_address: NotRequired[Nullable[str]]
+
+
+class DataDocumentRecipientExpired(BaseModel):
+    type: TypeDocumentRecipientExpired
+
+    data: EnvelopeAuditLogFindData36
+
+    id: str
+
+    created_at: Annotated[str, pydantic.Field(alias="createdAt")]
+
+    envelope_id: Annotated[str, pydantic.Field(alias="envelopeId")]
+
+    name: OptionalNullable[str] = UNSET
+
+    email: OptionalNullable[str] = UNSET
+
+    user_id: Annotated[OptionalNullable[float], pydantic.Field(alias="userId")] = UNSET
+
+    user_agent: Annotated[OptionalNullable[str], pydantic.Field(alias="userAgent")] = (
+        UNSET
+    )
+
+    ip_address: Annotated[OptionalNullable[str], pydantic.Field(alias="ipAddress")] = (
+        UNSET
+    )
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        nullable_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
+
+            if val != UNSET_SENTINEL:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
+                    m[k] = val
+
+        return m
+
+
+class TypeRecipientDeleted(str, Enum):
+    RECIPIENT_DELETED = "RECIPIENT_DELETED"
+
+
+class EnvelopeAuditLogFindData35TypedDict(TypedDict):
+    recipient_email: str
+    recipient_name: str
+    recipient_id: float
+    recipient_role: str
+    removed_by_admin: NotRequired[bool]
+    reason: NotRequired[str]
+
+
+class EnvelopeAuditLogFindData35(BaseModel):
+    recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
+
+    recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
+
+    recipient_id: Annotated[float, pydantic.Field(alias="recipientId")]
+
+    recipient_role: Annotated[str, pydantic.Field(alias="recipientRole")]
+
+    removed_by_admin: Annotated[
+        Optional[bool], pydantic.Field(alias="removedByAdmin")
+    ] = None
+
+    reason: Optional[str] = None
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["removedByAdmin", "reason"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+
+            if val != UNSET_SENTINEL:
+                if val is not None or k not in optional_fields:
+                    m[k] = val
+
+        return m
+
 
 class DataRecipientDeletedTypedDict(TypedDict):
     type: TypeRecipientDeleted
-    data: EnvelopeAuditLogFindData32TypedDict
+    data: EnvelopeAuditLogFindData35TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -291,7 +884,7 @@ class DataRecipientDeletedTypedDict(TypedDict):
 class DataRecipientDeleted(BaseModel):
     type: TypeRecipientDeleted
 
-    data: EnvelopeAuditLogFindData32
+    data: EnvelopeAuditLogFindData35
 
     id: str
 
@@ -607,7 +1200,7 @@ ChangeUnion3 = Annotated[
 ]
 
 
-class EnvelopeAuditLogFindData31TypedDict(TypedDict):
+class EnvelopeAuditLogFindData34TypedDict(TypedDict):
     recipient_email: str
     recipient_name: str
     recipient_id: float
@@ -615,7 +1208,7 @@ class EnvelopeAuditLogFindData31TypedDict(TypedDict):
     changes: List[ChangeUnion3TypedDict]
 
 
-class EnvelopeAuditLogFindData31(BaseModel):
+class EnvelopeAuditLogFindData34(BaseModel):
     recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
 
     recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
@@ -629,7 +1222,7 @@ class EnvelopeAuditLogFindData31(BaseModel):
 
 class DataRecipientUpdatedTypedDict(TypedDict):
     type: TypeRecipientUpdated
-    data: EnvelopeAuditLogFindData31TypedDict
+    data: EnvelopeAuditLogFindData34TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -643,7 +1236,7 @@ class DataRecipientUpdatedTypedDict(TypedDict):
 class DataRecipientUpdated(BaseModel):
     type: TypeRecipientUpdated
 
-    data: EnvelopeAuditLogFindData31
+    data: EnvelopeAuditLogFindData34
 
     id: str
 
@@ -698,6 +1291,7 @@ class TypeRecipientCreated(str, Enum):
 class EnvelopeAuditLogFindAccessAuth3(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class EnvelopeAuditLogFindActionAuth2(str, Enum):
@@ -708,7 +1302,7 @@ class EnvelopeAuditLogFindActionAuth2(str, Enum):
     EXPLICIT_NONE = "EXPLICIT_NONE"
 
 
-class EnvelopeAuditLogFindData30TypedDict(TypedDict):
+class EnvelopeAuditLogFindData33TypedDict(TypedDict):
     recipient_email: str
     recipient_name: str
     recipient_id: float
@@ -717,7 +1311,7 @@ class EnvelopeAuditLogFindData30TypedDict(TypedDict):
     action_auth: List[EnvelopeAuditLogFindActionAuth2]
 
 
-class EnvelopeAuditLogFindData30(BaseModel):
+class EnvelopeAuditLogFindData33(BaseModel):
     recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
 
     recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
@@ -737,7 +1331,7 @@ class EnvelopeAuditLogFindData30(BaseModel):
 
 class DataRecipientCreatedTypedDict(TypedDict):
     type: TypeRecipientCreated
-    data: EnvelopeAuditLogFindData30TypedDict
+    data: EnvelopeAuditLogFindData33TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -751,7 +1345,7 @@ class DataRecipientCreatedTypedDict(TypedDict):
 class DataRecipientCreated(BaseModel):
     type: TypeRecipientCreated
 
-    data: EnvelopeAuditLogFindData30
+    data: EnvelopeAuditLogFindData33
 
     id: str
 
@@ -801,6 +1395,70 @@ class DataRecipientCreated(BaseModel):
 
 class TypeFieldUpdated(str, Enum):
     FIELD_UPDATED = "FIELD_UPDATED"
+
+
+class TypeExternalID(str, Enum):
+    EXTERNAL_ID = "EXTERNAL_ID"
+
+
+class ChangeExternalIDTypedDict(TypedDict):
+    type: TypeExternalID
+    from_: Nullable[str]
+    to: Nullable[str]
+
+
+class ChangeExternalID(BaseModel):
+    type: TypeExternalID
+
+    from_: Annotated[Nullable[str], pydantic.Field(alias="from")]
+
+    to: Nullable[str]
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+
+            if val != UNSET_SENTINEL:
+                m[k] = val
+
+        return m
+
+
+class TypeGroupID(str, Enum):
+    GROUP_ID = "GROUP_ID"
+
+
+class ChangeGroupIDTypedDict(TypedDict):
+    type: TypeGroupID
+    from_: Nullable[str]
+    to: Nullable[str]
+
+
+class ChangeGroupID(BaseModel):
+    type: TypeGroupID
+
+    from_: Annotated[Nullable[str], pydantic.Field(alias="from")]
+
+    to: Nullable[str]
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+
+            if val != UNSET_SENTINEL:
+                m[k] = val
+
+        return m
 
 
 class TypePosition(str, Enum):
@@ -890,7 +1548,13 @@ class ChangeDimension(BaseModel):
 
 
 ChangeUnion2TypedDict = TypeAliasType(
-    "ChangeUnion2TypedDict", Union[ChangeDimensionTypedDict, ChangePositionTypedDict]
+    "ChangeUnion2TypedDict",
+    Union[
+        ChangeDimensionTypedDict,
+        ChangePositionTypedDict,
+        ChangeGroupIDTypedDict,
+        ChangeExternalIDTypedDict,
+    ],
 )
 
 
@@ -898,12 +1562,14 @@ ChangeUnion2 = Annotated[
     Union[
         Annotated[ChangeDimension, Tag("DIMENSION")],
         Annotated[ChangePosition, Tag("POSITION")],
+        Annotated[ChangeGroupID, Tag("GROUP_ID")],
+        Annotated[ChangeExternalID, Tag("EXTERNAL_ID")],
     ],
     Discriminator(lambda m: get_discriminator(m, "type", "type")),
 ]
 
 
-class EnvelopeAuditLogFindData29TypedDict(TypedDict):
+class EnvelopeAuditLogFindData32TypedDict(TypedDict):
     field_id: str
     field_recipient_email: str
     field_recipient_id: float
@@ -911,7 +1577,7 @@ class EnvelopeAuditLogFindData29TypedDict(TypedDict):
     changes: List[ChangeUnion2TypedDict]
 
 
-class EnvelopeAuditLogFindData29(BaseModel):
+class EnvelopeAuditLogFindData32(BaseModel):
     field_id: Annotated[str, pydantic.Field(alias="fieldId")]
 
     field_recipient_email: Annotated[str, pydantic.Field(alias="fieldRecipientEmail")]
@@ -925,7 +1591,7 @@ class EnvelopeAuditLogFindData29(BaseModel):
 
 class DataFieldUpdatedTypedDict(TypedDict):
     type: TypeFieldUpdated
-    data: EnvelopeAuditLogFindData29TypedDict
+    data: EnvelopeAuditLogFindData32TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -939,7 +1605,7 @@ class DataFieldUpdatedTypedDict(TypedDict):
 class DataFieldUpdated(BaseModel):
     type: TypeFieldUpdated
 
-    data: EnvelopeAuditLogFindData29
+    data: EnvelopeAuditLogFindData32
 
     id: str
 
@@ -991,14 +1657,14 @@ class TypeFieldDeleted(str, Enum):
     FIELD_DELETED = "FIELD_DELETED"
 
 
-class EnvelopeAuditLogFindData28TypedDict(TypedDict):
+class EnvelopeAuditLogFindData31TypedDict(TypedDict):
     field_id: str
     field_recipient_email: str
     field_recipient_id: float
     field_type: str
 
 
-class EnvelopeAuditLogFindData28(BaseModel):
+class EnvelopeAuditLogFindData31(BaseModel):
     field_id: Annotated[str, pydantic.Field(alias="fieldId")]
 
     field_recipient_email: Annotated[str, pydantic.Field(alias="fieldRecipientEmail")]
@@ -1010,7 +1676,7 @@ class EnvelopeAuditLogFindData28(BaseModel):
 
 class DataFieldDeletedTypedDict(TypedDict):
     type: TypeFieldDeleted
-    data: EnvelopeAuditLogFindData28TypedDict
+    data: EnvelopeAuditLogFindData31TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -1024,7 +1690,7 @@ class DataFieldDeletedTypedDict(TypedDict):
 class DataFieldDeleted(BaseModel):
     type: TypeFieldDeleted
 
-    data: EnvelopeAuditLogFindData28
+    data: EnvelopeAuditLogFindData31
 
     id: str
 
@@ -1076,14 +1742,14 @@ class TypeFieldCreated(str, Enum):
     FIELD_CREATED = "FIELD_CREATED"
 
 
-class EnvelopeAuditLogFindData27TypedDict(TypedDict):
+class EnvelopeAuditLogFindData30TypedDict(TypedDict):
     field_id: str
     field_recipient_email: str
     field_recipient_id: float
     field_type: str
 
 
-class EnvelopeAuditLogFindData27(BaseModel):
+class EnvelopeAuditLogFindData30(BaseModel):
     field_id: Annotated[str, pydantic.Field(alias="fieldId")]
 
     field_recipient_email: Annotated[str, pydantic.Field(alias="fieldRecipientEmail")]
@@ -1095,7 +1761,7 @@ class EnvelopeAuditLogFindData27(BaseModel):
 
 class DataFieldCreatedTypedDict(TypedDict):
     type: TypeFieldCreated
-    data: EnvelopeAuditLogFindData27TypedDict
+    data: EnvelopeAuditLogFindData30TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -1109,7 +1775,323 @@ class DataFieldCreatedTypedDict(TypedDict):
 class DataFieldCreated(BaseModel):
     type: TypeFieldCreated
 
-    data: EnvelopeAuditLogFindData27
+    data: EnvelopeAuditLogFindData30
+
+    id: str
+
+    created_at: Annotated[str, pydantic.Field(alias="createdAt")]
+
+    envelope_id: Annotated[str, pydantic.Field(alias="envelopeId")]
+
+    name: OptionalNullable[str] = UNSET
+
+    email: OptionalNullable[str] = UNSET
+
+    user_id: Annotated[OptionalNullable[float], pydantic.Field(alias="userId")] = UNSET
+
+    user_agent: Annotated[OptionalNullable[str], pydantic.Field(alias="userAgent")] = (
+        UNSET
+    )
+
+    ip_address: Annotated[OptionalNullable[str], pydantic.Field(alias="ipAddress")] = (
+        UNSET
+    )
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        nullable_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
+
+            if val != UNSET_SENTINEL:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
+                    m[k] = val
+
+        return m
+
+
+class TypeContentUpdated(str, Enum):
+    CONTENT_UPDATED = "CONTENT_UPDATED"
+
+
+class TypeProperty(str, Enum):
+    PROPERTY = "PROPERTY"
+
+
+FromPropertyTypedDict = TypeAliasType("FromPropertyTypedDict", Union[str, float, bool])
+
+
+FromProperty = TypeAliasType("FromProperty", Union[str, float, bool])
+
+
+ToPropertyTypedDict = TypeAliasType("ToPropertyTypedDict", Union[str, float, bool])
+
+
+ToProperty = TypeAliasType("ToProperty", Union[str, float, bool])
+
+
+class ChangePropertyTypedDict(TypedDict):
+    type: TypeProperty
+    key: str
+    from_: Nullable[FromPropertyTypedDict]
+    to: Nullable[ToPropertyTypedDict]
+
+
+class ChangeProperty(BaseModel):
+    type: TypeProperty
+
+    key: str
+
+    from_: Annotated[Nullable[FromProperty], pydantic.Field(alias="from")]
+
+    to: Nullable[ToProperty]
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+
+            if val != UNSET_SENTINEL:
+                m[k] = val
+
+        return m
+
+
+class EnvelopeAuditLogFindDataContentUpdatedTypedDict(TypedDict):
+    content_id: str
+    content_type: str
+    envelope_item_id: str
+    changes: List[ChangePropertyTypedDict]
+
+
+class EnvelopeAuditLogFindDataContentUpdated(BaseModel):
+    content_id: Annotated[str, pydantic.Field(alias="contentId")]
+
+    content_type: Annotated[str, pydantic.Field(alias="contentType")]
+
+    envelope_item_id: Annotated[str, pydantic.Field(alias="envelopeItemId")]
+
+    changes: List[ChangeProperty]
+
+
+class DataContentUpdatedTypedDict(TypedDict):
+    type: TypeContentUpdated
+    data: EnvelopeAuditLogFindDataContentUpdatedTypedDict
+    id: str
+    created_at: str
+    envelope_id: str
+    name: NotRequired[Nullable[str]]
+    email: NotRequired[Nullable[str]]
+    user_id: NotRequired[Nullable[float]]
+    user_agent: NotRequired[Nullable[str]]
+    ip_address: NotRequired[Nullable[str]]
+
+
+class DataContentUpdated(BaseModel):
+    type: TypeContentUpdated
+
+    data: EnvelopeAuditLogFindDataContentUpdated
+
+    id: str
+
+    created_at: Annotated[str, pydantic.Field(alias="createdAt")]
+
+    envelope_id: Annotated[str, pydantic.Field(alias="envelopeId")]
+
+    name: OptionalNullable[str] = UNSET
+
+    email: OptionalNullable[str] = UNSET
+
+    user_id: Annotated[OptionalNullable[float], pydantic.Field(alias="userId")] = UNSET
+
+    user_agent: Annotated[OptionalNullable[str], pydantic.Field(alias="userAgent")] = (
+        UNSET
+    )
+
+    ip_address: Annotated[OptionalNullable[str], pydantic.Field(alias="ipAddress")] = (
+        UNSET
+    )
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        nullable_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
+
+            if val != UNSET_SENTINEL:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
+                    m[k] = val
+
+        return m
+
+
+class TypeContentDeleted(str, Enum):
+    CONTENT_DELETED = "CONTENT_DELETED"
+
+
+class EnvelopeAuditLogFindDataContentDeletedTypedDict(TypedDict):
+    content_id: str
+    content_type: str
+    envelope_item_id: str
+
+
+class EnvelopeAuditLogFindDataContentDeleted(BaseModel):
+    content_id: Annotated[str, pydantic.Field(alias="contentId")]
+
+    content_type: Annotated[str, pydantic.Field(alias="contentType")]
+
+    envelope_item_id: Annotated[str, pydantic.Field(alias="envelopeItemId")]
+
+
+class DataContentDeletedTypedDict(TypedDict):
+    type: TypeContentDeleted
+    data: EnvelopeAuditLogFindDataContentDeletedTypedDict
+    id: str
+    created_at: str
+    envelope_id: str
+    name: NotRequired[Nullable[str]]
+    email: NotRequired[Nullable[str]]
+    user_id: NotRequired[Nullable[float]]
+    user_agent: NotRequired[Nullable[str]]
+    ip_address: NotRequired[Nullable[str]]
+
+
+class DataContentDeleted(BaseModel):
+    type: TypeContentDeleted
+
+    data: EnvelopeAuditLogFindDataContentDeleted
+
+    id: str
+
+    created_at: Annotated[str, pydantic.Field(alias="createdAt")]
+
+    envelope_id: Annotated[str, pydantic.Field(alias="envelopeId")]
+
+    name: OptionalNullable[str] = UNSET
+
+    email: OptionalNullable[str] = UNSET
+
+    user_id: Annotated[OptionalNullable[float], pydantic.Field(alias="userId")] = UNSET
+
+    user_agent: Annotated[OptionalNullable[str], pydantic.Field(alias="userAgent")] = (
+        UNSET
+    )
+
+    ip_address: Annotated[OptionalNullable[str], pydantic.Field(alias="ipAddress")] = (
+        UNSET
+    )
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        nullable_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
+
+            if val != UNSET_SENTINEL:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
+                    m[k] = val
+
+        return m
+
+
+class TypeContentCreated(str, Enum):
+    CONTENT_CREATED = "CONTENT_CREATED"
+
+
+class EnvelopeAuditLogFindDataContentCreatedTypedDict(TypedDict):
+    content_id: str
+    content_type: str
+    envelope_item_id: str
+    content_meta: Dict[str, Any]
+    data_content_id: Nullable[str]
+
+
+class EnvelopeAuditLogFindDataContentCreated(BaseModel):
+    content_id: Annotated[str, pydantic.Field(alias="contentId")]
+
+    content_type: Annotated[str, pydantic.Field(alias="contentType")]
+
+    envelope_item_id: Annotated[str, pydantic.Field(alias="envelopeItemId")]
+
+    content_meta: Annotated[Dict[str, Any], pydantic.Field(alias="contentMeta")]
+
+    data_content_id: Annotated[Nullable[str], pydantic.Field(alias="dataContentId")]
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+
+            if val != UNSET_SENTINEL:
+                m[k] = val
+
+        return m
+
+
+class DataContentCreatedTypedDict(TypedDict):
+    type: TypeContentCreated
+    data: EnvelopeAuditLogFindDataContentCreatedTypedDict
+    id: str
+    created_at: str
+    envelope_id: str
+    name: NotRequired[Nullable[str]]
+    email: NotRequired[Nullable[str]]
+    user_id: NotRequired[Nullable[float]]
+    user_agent: NotRequired[Nullable[str]]
+    ip_address: NotRequired[Nullable[str]]
+
+
+class DataContentCreated(BaseModel):
+    type: TypeContentCreated
+
+    data: EnvelopeAuditLogFindDataContentCreated
 
     id: str
 
@@ -1161,12 +2143,12 @@ class TypeDocumentExternalIDUpdated(str, Enum):
     DOCUMENT_EXTERNAL_ID_UPDATED = "DOCUMENT_EXTERNAL_ID_UPDATED"
 
 
-class EnvelopeAuditLogFindData26TypedDict(TypedDict):
+class EnvelopeAuditLogFindData29TypedDict(TypedDict):
     from_: NotRequired[Nullable[str]]
     to: NotRequired[Nullable[str]]
 
 
-class EnvelopeAuditLogFindData26(BaseModel):
+class EnvelopeAuditLogFindData29(BaseModel):
     from_: Annotated[OptionalNullable[str], pydantic.Field(alias="from")] = UNSET
 
     to: OptionalNullable[str] = UNSET
@@ -1199,7 +2181,7 @@ class EnvelopeAuditLogFindData26(BaseModel):
 
 class DataDocumentExternalIDUpdatedTypedDict(TypedDict):
     type: TypeDocumentExternalIDUpdated
-    data: EnvelopeAuditLogFindData26TypedDict
+    data: EnvelopeAuditLogFindData29TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -1213,7 +2195,7 @@ class DataDocumentExternalIDUpdatedTypedDict(TypedDict):
 class DataDocumentExternalIDUpdated(BaseModel):
     type: TypeDocumentExternalIDUpdated
 
-    data: EnvelopeAuditLogFindData26
+    data: EnvelopeAuditLogFindData29
 
     id: str
 
@@ -1265,12 +2247,12 @@ class TypeDocumentTitleUpdated(str, Enum):
     DOCUMENT_TITLE_UPDATED = "DOCUMENT_TITLE_UPDATED"
 
 
-class EnvelopeAuditLogFindData25TypedDict(TypedDict):
+class EnvelopeAuditLogFindData28TypedDict(TypedDict):
     from_: str
     to: str
 
 
-class EnvelopeAuditLogFindData25(BaseModel):
+class EnvelopeAuditLogFindData28(BaseModel):
     from_: Annotated[str, pydantic.Field(alias="from")]
 
     to: str
@@ -1278,7 +2260,7 @@ class EnvelopeAuditLogFindData25(BaseModel):
 
 class DataDocumentTitleUpdatedTypedDict(TypedDict):
     type: TypeDocumentTitleUpdated
-    data: EnvelopeAuditLogFindData25TypedDict
+    data: EnvelopeAuditLogFindData28TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -1292,7 +2274,7 @@ class DataDocumentTitleUpdatedTypedDict(TypedDict):
 class DataDocumentTitleUpdated(BaseModel):
     type: TypeDocumentTitleUpdated
 
-    data: EnvelopeAuditLogFindData25
+    data: EnvelopeAuditLogFindData28
 
     id: str
 
@@ -1344,17 +2326,17 @@ class TypeDocumentSent(str, Enum):
     DOCUMENT_SENT = "DOCUMENT_SENT"
 
 
-class EnvelopeAuditLogFindData24TypedDict(TypedDict):
+class EnvelopeAuditLogFindData27TypedDict(TypedDict):
     pass
 
 
-class EnvelopeAuditLogFindData24(BaseModel):
+class EnvelopeAuditLogFindData27(BaseModel):
     pass
 
 
 class DataDocumentSentTypedDict(TypedDict):
     type: TypeDocumentSent
-    data: EnvelopeAuditLogFindData24TypedDict
+    data: EnvelopeAuditLogFindData27TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -1368,7 +2350,7 @@ class DataDocumentSentTypedDict(TypedDict):
 class DataDocumentSent(BaseModel):
     type: TypeDocumentSent
 
-    data: EnvelopeAuditLogFindData24
+    data: EnvelopeAuditLogFindData27
 
     id: str
 
@@ -1420,23 +2402,48 @@ class TypeDocumentAccessAuth2FaFailed(str, Enum):
     DOCUMENT_ACCESS_AUTH_2_FA_FAILED = "DOCUMENT_ACCESS_AUTH_2FA_FAILED"
 
 
-class EnvelopeAuditLogFindData23TypedDict(TypedDict):
+class Method3(str, Enum):
+    EMAIL = "email"
+    AUTHENTICATOR = "authenticator"
+    EXTERNAL = "external"
+
+
+class EnvelopeAuditLogFindData26TypedDict(TypedDict):
     recipient_email: str
     recipient_name: str
     recipient_id: float
+    method: NotRequired[Method3]
 
 
-class EnvelopeAuditLogFindData23(BaseModel):
+class EnvelopeAuditLogFindData26(BaseModel):
     recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
 
     recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
 
     recipient_id: Annotated[float, pydantic.Field(alias="recipientId")]
 
+    method: Optional[Method3] = None
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["method"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+
+            if val != UNSET_SENTINEL:
+                if val is not None or k not in optional_fields:
+                    m[k] = val
+
+        return m
+
 
 class DataDocumentAccessAuth2FaFailedTypedDict(TypedDict):
     type: TypeDocumentAccessAuth2FaFailed
-    data: EnvelopeAuditLogFindData23TypedDict
+    data: EnvelopeAuditLogFindData26TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -1450,7 +2457,7 @@ class DataDocumentAccessAuth2FaFailedTypedDict(TypedDict):
 class DataDocumentAccessAuth2FaFailed(BaseModel):
     type: TypeDocumentAccessAuth2FaFailed
 
-    data: EnvelopeAuditLogFindData23
+    data: EnvelopeAuditLogFindData26
 
     id: str
 
@@ -1502,23 +2509,48 @@ class TypeDocumentAccessAuth2FaValidated(str, Enum):
     DOCUMENT_ACCESS_AUTH_2_FA_VALIDATED = "DOCUMENT_ACCESS_AUTH_2FA_VALIDATED"
 
 
-class EnvelopeAuditLogFindData22TypedDict(TypedDict):
+class Method2(str, Enum):
+    EMAIL = "email"
+    AUTHENTICATOR = "authenticator"
+    EXTERNAL = "external"
+
+
+class EnvelopeAuditLogFindData25TypedDict(TypedDict):
     recipient_email: str
     recipient_name: str
     recipient_id: float
+    method: NotRequired[Method2]
 
 
-class EnvelopeAuditLogFindData22(BaseModel):
+class EnvelopeAuditLogFindData25(BaseModel):
     recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
 
     recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
 
     recipient_id: Annotated[float, pydantic.Field(alias="recipientId")]
 
+    method: Optional[Method2] = None
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["method"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+
+            if val != UNSET_SENTINEL:
+                if val is not None or k not in optional_fields:
+                    m[k] = val
+
+        return m
+
 
 class DataDocumentAccessAuth2FaValidatedTypedDict(TypedDict):
     type: TypeDocumentAccessAuth2FaValidated
-    data: EnvelopeAuditLogFindData22TypedDict
+    data: EnvelopeAuditLogFindData25TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -1532,7 +2564,7 @@ class DataDocumentAccessAuth2FaValidatedTypedDict(TypedDict):
 class DataDocumentAccessAuth2FaValidated(BaseModel):
     type: TypeDocumentAccessAuth2FaValidated
 
-    data: EnvelopeAuditLogFindData22
+    data: EnvelopeAuditLogFindData25
 
     id: str
 
@@ -1584,23 +2616,48 @@ class TypeDocumentAccessAuth2FaRequested(str, Enum):
     DOCUMENT_ACCESS_AUTH_2_FA_REQUESTED = "DOCUMENT_ACCESS_AUTH_2FA_REQUESTED"
 
 
-class EnvelopeAuditLogFindData21TypedDict(TypedDict):
+class Method1(str, Enum):
+    EMAIL = "email"
+    AUTHENTICATOR = "authenticator"
+    EXTERNAL = "external"
+
+
+class EnvelopeAuditLogFindData24TypedDict(TypedDict):
     recipient_email: str
     recipient_name: str
     recipient_id: float
+    method: NotRequired[Method1]
 
 
-class EnvelopeAuditLogFindData21(BaseModel):
+class EnvelopeAuditLogFindData24(BaseModel):
     recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
 
     recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
 
     recipient_id: Annotated[float, pydantic.Field(alias="recipientId")]
 
+    method: Optional[Method1] = None
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["method"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+
+            if val != UNSET_SENTINEL:
+                if val is not None or k not in optional_fields:
+                    m[k] = val
+
+        return m
+
 
 class DataDocumentAccessAuth2FaRequestedTypedDict(TypedDict):
     type: TypeDocumentAccessAuth2FaRequested
-    data: EnvelopeAuditLogFindData21TypedDict
+    data: EnvelopeAuditLogFindData24TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -1614,7 +2671,7 @@ class DataDocumentAccessAuth2FaRequestedTypedDict(TypedDict):
 class DataDocumentAccessAuth2FaRequested(BaseModel):
     type: TypeDocumentAccessAuth2FaRequested
 
-    data: EnvelopeAuditLogFindData21
+    data: EnvelopeAuditLogFindData24
 
     id: str
 
@@ -1666,15 +2723,18 @@ class TypeDocumentRecipientRejected(str, Enum):
     DOCUMENT_RECIPIENT_REJECTED = "DOCUMENT_RECIPIENT_REJECTED"
 
 
-class EnvelopeAuditLogFindData20TypedDict(TypedDict):
+class EnvelopeAuditLogFindData23TypedDict(TypedDict):
     recipient_email: str
     recipient_name: str
     recipient_id: float
     recipient_role: str
     reason: str
+    is_external: NotRequired[bool]
+    on_behalf_of_user_email: NotRequired[str]
+    on_behalf_of_user_name: NotRequired[Nullable[str]]
 
 
-class EnvelopeAuditLogFindData20(BaseModel):
+class EnvelopeAuditLogFindData23(BaseModel):
     recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
 
     recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
@@ -1685,10 +2745,47 @@ class EnvelopeAuditLogFindData20(BaseModel):
 
     reason: str
 
+    is_external: Annotated[Optional[bool], pydantic.Field(alias="isExternal")] = None
+
+    on_behalf_of_user_email: Annotated[
+        Optional[str], pydantic.Field(alias="onBehalfOfUserEmail")
+    ] = None
+
+    on_behalf_of_user_name: Annotated[
+        OptionalNullable[str], pydantic.Field(alias="onBehalfOfUserName")
+    ] = UNSET
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(
+            ["isExternal", "onBehalfOfUserEmail", "onBehalfOfUserName"]
+        )
+        nullable_fields = set(["onBehalfOfUserName"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
+
+            if val != UNSET_SENTINEL:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
+                    m[k] = val
+
+        return m
+
 
 class DataDocumentRecipientRejectedTypedDict(TypedDict):
     type: TypeDocumentRecipientRejected
-    data: EnvelopeAuditLogFindData20TypedDict
+    data: EnvelopeAuditLogFindData23TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -1702,7 +2799,7 @@ class DataDocumentRecipientRejectedTypedDict(TypedDict):
 class DataDocumentRecipientRejected(BaseModel):
     type: TypeDocumentRecipientRejected
 
-    data: EnvelopeAuditLogFindData20
+    data: EnvelopeAuditLogFindData23
 
     id: str
 
@@ -1762,7 +2859,7 @@ class EnvelopeAuditLogFindActionAuth1(str, Enum):
     EXPLICIT_NONE = "EXPLICIT_NONE"
 
 
-class EnvelopeAuditLogFindData19TypedDict(TypedDict):
+class EnvelopeAuditLogFindData22TypedDict(TypedDict):
     recipient_email: str
     recipient_name: str
     recipient_id: float
@@ -1770,7 +2867,7 @@ class EnvelopeAuditLogFindData19TypedDict(TypedDict):
     action_auth: List[EnvelopeAuditLogFindActionAuth1]
 
 
-class EnvelopeAuditLogFindData19(BaseModel):
+class EnvelopeAuditLogFindData22(BaseModel):
     recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
 
     recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
@@ -1786,7 +2883,7 @@ class EnvelopeAuditLogFindData19(BaseModel):
 
 class DataDocumentRecipientCompletedTypedDict(TypedDict):
     type: TypeDocumentRecipientCompleted
-    data: EnvelopeAuditLogFindData19TypedDict
+    data: EnvelopeAuditLogFindData22TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -1800,7 +2897,7 @@ class DataDocumentRecipientCompletedTypedDict(TypedDict):
 class DataDocumentRecipientCompleted(BaseModel):
     type: TypeDocumentRecipientCompleted
 
-    data: EnvelopeAuditLogFindData19
+    data: EnvelopeAuditLogFindData22
 
     id: str
 
@@ -1855,9 +2952,10 @@ class TypeDocumentViewed(str, Enum):
 class EnvelopeAuditLogFindAccessAuth2(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
-class EnvelopeAuditLogFindData18TypedDict(TypedDict):
+class EnvelopeAuditLogFindData21TypedDict(TypedDict):
     recipient_email: str
     recipient_name: str
     recipient_id: float
@@ -1865,7 +2963,7 @@ class EnvelopeAuditLogFindData18TypedDict(TypedDict):
     access_auth: List[EnvelopeAuditLogFindAccessAuth2]
 
 
-class EnvelopeAuditLogFindData18(BaseModel):
+class EnvelopeAuditLogFindData21(BaseModel):
     recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
 
     recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
@@ -1881,7 +2979,7 @@ class EnvelopeAuditLogFindData18(BaseModel):
 
 class DataDocumentViewedTypedDict(TypedDict):
     type: TypeDocumentViewed
-    data: EnvelopeAuditLogFindData18TypedDict
+    data: EnvelopeAuditLogFindData21TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -1895,7 +2993,7 @@ class DataDocumentViewedTypedDict(TypedDict):
 class DataDocumentViewed(BaseModel):
     type: TypeDocumentViewed
 
-    data: EnvelopeAuditLogFindData18
+    data: EnvelopeAuditLogFindData21
 
     id: str
 
@@ -1950,9 +3048,10 @@ class TypeDocumentOpened(str, Enum):
 class EnvelopeAuditLogFindAccessAuth1(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
-class EnvelopeAuditLogFindData17TypedDict(TypedDict):
+class EnvelopeAuditLogFindData20TypedDict(TypedDict):
     recipient_email: str
     recipient_name: str
     recipient_id: float
@@ -1960,7 +3059,7 @@ class EnvelopeAuditLogFindData17TypedDict(TypedDict):
     access_auth: List[EnvelopeAuditLogFindAccessAuth1]
 
 
-class EnvelopeAuditLogFindData17(BaseModel):
+class EnvelopeAuditLogFindData20(BaseModel):
     recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
 
     recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
@@ -1976,7 +3075,7 @@ class EnvelopeAuditLogFindData17(BaseModel):
 
 class DataDocumentOpenedTypedDict(TypedDict):
     type: TypeDocumentOpened
-    data: EnvelopeAuditLogFindData17TypedDict
+    data: EnvelopeAuditLogFindData20TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -1990,7 +3089,7 @@ class DataDocumentOpenedTypedDict(TypedDict):
 class DataDocumentOpened(BaseModel):
     type: TypeDocumentOpened
 
-    data: EnvelopeAuditLogFindData17
+    data: EnvelopeAuditLogFindData20
 
     id: str
 
@@ -2116,13 +3215,13 @@ ChangeTypeUnion = TypeAliasType(
 )
 
 
-class ChangeTypedDict(TypedDict):
+class Change2TypedDict(TypedDict):
     type: ChangeTypeUnionTypedDict
     from_: Nullable[str]
     to: Nullable[str]
 
 
-class Change(BaseModel):
+class Change2(BaseModel):
     type: ChangeTypeUnion
 
     from_: Annotated[Nullable[str], pydantic.Field(alias="from")]
@@ -2145,24 +3244,24 @@ class Change(BaseModel):
 
 
 ChangeUnion1TypedDict = TypeAliasType(
-    "ChangeUnion1TypedDict", Union[ChangePasswordTypedDict, ChangeTypedDict]
+    "ChangeUnion1TypedDict", Union[ChangePasswordTypedDict, Change2TypedDict]
 )
 
 
-ChangeUnion1 = TypeAliasType("ChangeUnion1", Union[ChangePassword, Change])
+ChangeUnion1 = TypeAliasType("ChangeUnion1", Union[ChangePassword, Change2])
 
 
-class EnvelopeAuditLogFindData16TypedDict(TypedDict):
+class EnvelopeAuditLogFindData19TypedDict(TypedDict):
     changes: List[ChangeUnion1TypedDict]
 
 
-class EnvelopeAuditLogFindData16(BaseModel):
+class EnvelopeAuditLogFindData19(BaseModel):
     changes: List[ChangeUnion1]
 
 
 class DataDocumentMetaUpdatedTypedDict(TypedDict):
     type: TypeDocumentMetaUpdated
-    data: EnvelopeAuditLogFindData16TypedDict
+    data: EnvelopeAuditLogFindData19TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -2176,7 +3275,7 @@ class DataDocumentMetaUpdatedTypedDict(TypedDict):
 class DataDocumentMetaUpdated(BaseModel):
     type: TypeDocumentMetaUpdated
 
-    data: EnvelopeAuditLogFindData16
+    data: EnvelopeAuditLogFindData19
 
     id: str
 
@@ -2240,12 +3339,12 @@ ToUnion3TypedDict = TypeAliasType("ToUnion3TypedDict", Union[str, List[str]])
 ToUnion3 = TypeAliasType("ToUnion3", Union[str, List[str]])
 
 
-class EnvelopeAuditLogFindData15TypedDict(TypedDict):
+class EnvelopeAuditLogFindData18TypedDict(TypedDict):
     from_: Nullable[FromUnion3TypedDict]
     to: Nullable[ToUnion3TypedDict]
 
 
-class EnvelopeAuditLogFindData15(BaseModel):
+class EnvelopeAuditLogFindData18(BaseModel):
     from_: Annotated[Nullable[FromUnion3], pydantic.Field(alias="from")]
 
     to: Nullable[ToUnion3]
@@ -2267,7 +3366,7 @@ class EnvelopeAuditLogFindData15(BaseModel):
 
 class DataDocumentGlobalAuthActionUpdatedTypedDict(TypedDict):
     type: TypeDocumentGlobalAuthActionUpdated
-    data: EnvelopeAuditLogFindData15TypedDict
+    data: EnvelopeAuditLogFindData18TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -2281,7 +3380,7 @@ class DataDocumentGlobalAuthActionUpdatedTypedDict(TypedDict):
 class DataDocumentGlobalAuthActionUpdated(BaseModel):
     type: TypeDocumentGlobalAuthActionUpdated
 
-    data: EnvelopeAuditLogFindData15
+    data: EnvelopeAuditLogFindData18
 
     id: str
 
@@ -2345,12 +3444,12 @@ ToUnion2TypedDict = TypeAliasType("ToUnion2TypedDict", Union[str, List[str]])
 ToUnion2 = TypeAliasType("ToUnion2", Union[str, List[str]])
 
 
-class EnvelopeAuditLogFindData14TypedDict(TypedDict):
+class EnvelopeAuditLogFindData17TypedDict(TypedDict):
     from_: Nullable[FromUnion2TypedDict]
     to: Nullable[ToUnion2TypedDict]
 
 
-class EnvelopeAuditLogFindData14(BaseModel):
+class EnvelopeAuditLogFindData17(BaseModel):
     from_: Annotated[Nullable[FromUnion2], pydantic.Field(alias="from")]
 
     to: Nullable[ToUnion2]
@@ -2372,7 +3471,7 @@ class EnvelopeAuditLogFindData14(BaseModel):
 
 class DataDocumentGlobalAuthAccessUpdatedTypedDict(TypedDict):
     type: TypeDocumentGlobalAuthAccessUpdated
-    data: EnvelopeAuditLogFindData14TypedDict
+    data: EnvelopeAuditLogFindData17TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -2386,7 +3485,7 @@ class DataDocumentGlobalAuthAccessUpdatedTypedDict(TypedDict):
 class DataDocumentGlobalAuthAccessUpdated(BaseModel):
     type: TypeDocumentGlobalAuthAccessUpdated
 
-    data: EnvelopeAuditLogFindData14
+    data: EnvelopeAuditLogFindData17
 
     id: str
 
@@ -2450,12 +3549,12 @@ ToUnion1TypedDict = TypeAliasType("ToUnion1TypedDict", Union[str, List[str]])
 ToUnion1 = TypeAliasType("ToUnion1", Union[str, List[str]])
 
 
-class EnvelopeAuditLogFindData13TypedDict(TypedDict):
+class EnvelopeAuditLogFindData16TypedDict(TypedDict):
     from_: Nullable[FromUnion1TypedDict]
     to: Nullable[ToUnion1TypedDict]
 
 
-class EnvelopeAuditLogFindData13(BaseModel):
+class EnvelopeAuditLogFindData16(BaseModel):
     from_: Annotated[Nullable[FromUnion1], pydantic.Field(alias="from")]
 
     to: Nullable[ToUnion1]
@@ -2477,7 +3576,7 @@ class EnvelopeAuditLogFindData13(BaseModel):
 
 class DataDocumentVisibilityUpdatedTypedDict(TypedDict):
     type: TypeDocumentVisibilityUpdated
-    data: EnvelopeAuditLogFindData13TypedDict
+    data: EnvelopeAuditLogFindData16TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -2491,7 +3590,7 @@ class DataDocumentVisibilityUpdatedTypedDict(TypedDict):
 class DataDocumentVisibilityUpdated(BaseModel):
     type: TypeDocumentVisibilityUpdated
 
-    data: EnvelopeAuditLogFindData13
+    data: EnvelopeAuditLogFindData16
 
     id: str
 
@@ -2775,7 +3874,7 @@ class FieldSecurity2(BaseModel):
         return m
 
 
-class EnvelopeAuditLogFindData12TypedDict(TypedDict):
+class EnvelopeAuditLogFindData15TypedDict(TypedDict):
     recipient_email: str
     recipient_name: str
     recipient_id: float
@@ -2785,7 +3884,7 @@ class EnvelopeAuditLogFindData12TypedDict(TypedDict):
     field_security: NotRequired[FieldSecurity2TypedDict]
 
 
-class EnvelopeAuditLogFindData12(BaseModel):
+class EnvelopeAuditLogFindData15(BaseModel):
     recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
 
     recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
@@ -2821,7 +3920,7 @@ class EnvelopeAuditLogFindData12(BaseModel):
 
 class DataDocumentFieldPrefilledTypedDict(TypedDict):
     type: TypeDocumentFieldPrefilled
-    data: EnvelopeAuditLogFindData12TypedDict
+    data: EnvelopeAuditLogFindData15TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -2835,7 +3934,7 @@ class DataDocumentFieldPrefilledTypedDict(TypedDict):
 class DataDocumentFieldPrefilled(BaseModel):
     type: TypeDocumentFieldPrefilled
 
-    data: EnvelopeAuditLogFindData12
+    data: EnvelopeAuditLogFindData15
 
     id: str
 
@@ -2901,12 +4000,12 @@ class FieldEnum(str, Enum):
     DROPDOWN = "DROPDOWN"
 
 
-class EnvelopeAuditLogFindData11TypedDict(TypedDict):
+class EnvelopeAuditLogFindData14TypedDict(TypedDict):
     field: FieldEnum
     field_id: str
 
 
-class EnvelopeAuditLogFindData11(BaseModel):
+class EnvelopeAuditLogFindData14(BaseModel):
     field: FieldEnum
 
     field_id: Annotated[str, pydantic.Field(alias="fieldId")]
@@ -2914,7 +4013,7 @@ class EnvelopeAuditLogFindData11(BaseModel):
 
 class DataDocumentFieldUninsertedTypedDict(TypedDict):
     type: TypeDocumentFieldUninserted
-    data: EnvelopeAuditLogFindData11TypedDict
+    data: EnvelopeAuditLogFindData14TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -2928,7 +4027,7 @@ class DataDocumentFieldUninsertedTypedDict(TypedDict):
 class DataDocumentFieldUninserted(BaseModel):
     type: TypeDocumentFieldUninserted
 
-    data: EnvelopeAuditLogFindData11
+    data: EnvelopeAuditLogFindData14
 
     id: str
 
@@ -3212,7 +4311,7 @@ class FieldSecurity1(BaseModel):
         return m
 
 
-class EnvelopeAuditLogFindData10TypedDict(TypedDict):
+class EnvelopeAuditLogFindData13TypedDict(TypedDict):
     recipient_email: str
     recipient_name: str
     recipient_id: float
@@ -3222,7 +4321,7 @@ class EnvelopeAuditLogFindData10TypedDict(TypedDict):
     field_security: NotRequired[FieldSecurity1TypedDict]
 
 
-class EnvelopeAuditLogFindData10(BaseModel):
+class EnvelopeAuditLogFindData13(BaseModel):
     recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
 
     recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
@@ -3258,7 +4357,7 @@ class EnvelopeAuditLogFindData10(BaseModel):
 
 class DataDocumentFieldInsertedTypedDict(TypedDict):
     type: TypeDocumentFieldInserted
-    data: EnvelopeAuditLogFindData10TypedDict
+    data: EnvelopeAuditLogFindData13TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -3272,7 +4371,7 @@ class DataDocumentFieldInsertedTypedDict(TypedDict):
 class DataDocumentFieldInserted(BaseModel):
     type: TypeDocumentFieldInserted
 
-    data: EnvelopeAuditLogFindData10
+    data: EnvelopeAuditLogFindData13
 
     id: str
 
@@ -3352,17 +4451,17 @@ class EnvelopeAuditLogFindField1(BaseModel):
     recipient_id: Annotated[float, pydantic.Field(alias="recipientId")]
 
 
-class EnvelopeAuditLogFindData9TypedDict(TypedDict):
+class EnvelopeAuditLogFindData12TypedDict(TypedDict):
     fields: List[EnvelopeAuditLogFindField1TypedDict]
 
 
-class EnvelopeAuditLogFindData9(BaseModel):
+class EnvelopeAuditLogFindData12(BaseModel):
     fields: List[EnvelopeAuditLogFindField1]
 
 
 class DataDocumentFieldsAutoInsertedTypedDict(TypedDict):
     type: TypeDocumentFieldsAutoInserted
-    data: EnvelopeAuditLogFindData9TypedDict
+    data: EnvelopeAuditLogFindData12TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -3376,7 +4475,7 @@ class DataDocumentFieldsAutoInsertedTypedDict(TypedDict):
 class DataDocumentFieldsAutoInserted(BaseModel):
     type: TypeDocumentFieldsAutoInserted
 
-    data: EnvelopeAuditLogFindData9
+    data: EnvelopeAuditLogFindData12
 
     id: str
 
@@ -3428,13 +4527,13 @@ class TypeDocumentDelegatedOwnerCreated(str, Enum):
     DOCUMENT_DELEGATED_OWNER_CREATED = "DOCUMENT_DELEGATED_OWNER_CREATED"
 
 
-class EnvelopeAuditLogFindData8TypedDict(TypedDict):
+class EnvelopeAuditLogFindData11TypedDict(TypedDict):
     delegated_owner_name: Nullable[str]
     delegated_owner_email: str
     team_name: str
 
 
-class EnvelopeAuditLogFindData8(BaseModel):
+class EnvelopeAuditLogFindData11(BaseModel):
     delegated_owner_name: Annotated[
         Nullable[str], pydantic.Field(alias="delegatedOwnerName")
     ]
@@ -3460,7 +4559,7 @@ class EnvelopeAuditLogFindData8(BaseModel):
 
 class DataDocumentDelegatedOwnerCreatedTypedDict(TypedDict):
     type: TypeDocumentDelegatedOwnerCreated
-    data: EnvelopeAuditLogFindData8TypedDict
+    data: EnvelopeAuditLogFindData11TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -3474,7 +4573,7 @@ class DataDocumentDelegatedOwnerCreatedTypedDict(TypedDict):
 class DataDocumentDelegatedOwnerCreated(BaseModel):
     type: TypeDocumentDelegatedOwnerCreated
 
-    data: EnvelopeAuditLogFindData8
+    data: EnvelopeAuditLogFindData11
 
     id: str
 
@@ -3526,13 +4625,13 @@ class TypeDocumentMovedToTeam(str, Enum):
     DOCUMENT_MOVED_TO_TEAM = "DOCUMENT_MOVED_TO_TEAM"
 
 
-class EnvelopeAuditLogFindData7TypedDict(TypedDict):
+class EnvelopeAuditLogFindData10TypedDict(TypedDict):
     moved_by_user_id: float
     from_personal_account: bool
     to_team_id: float
 
 
-class EnvelopeAuditLogFindData7(BaseModel):
+class EnvelopeAuditLogFindData10(BaseModel):
     moved_by_user_id: Annotated[float, pydantic.Field(alias="movedByUserId")]
 
     from_personal_account: Annotated[bool, pydantic.Field(alias="fromPersonalAccount")]
@@ -3542,7 +4641,7 @@ class EnvelopeAuditLogFindData7(BaseModel):
 
 class DataDocumentMovedToTeamTypedDict(TypedDict):
     type: TypeDocumentMovedToTeam
-    data: EnvelopeAuditLogFindData7TypedDict
+    data: EnvelopeAuditLogFindData10TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -3556,7 +4655,99 @@ class DataDocumentMovedToTeamTypedDict(TypedDict):
 class DataDocumentMovedToTeam(BaseModel):
     type: TypeDocumentMovedToTeam
 
-    data: EnvelopeAuditLogFindData7
+    data: EnvelopeAuditLogFindData10
+
+    id: str
+
+    created_at: Annotated[str, pydantic.Field(alias="createdAt")]
+
+    envelope_id: Annotated[str, pydantic.Field(alias="envelopeId")]
+
+    name: OptionalNullable[str] = UNSET
+
+    email: OptionalNullable[str] = UNSET
+
+    user_id: Annotated[OptionalNullable[float], pydantic.Field(alias="userId")] = UNSET
+
+    user_agent: Annotated[OptionalNullable[str], pydantic.Field(alias="userAgent")] = (
+        UNSET
+    )
+
+    ip_address: Annotated[OptionalNullable[str], pydantic.Field(alias="ipAddress")] = (
+        UNSET
+    )
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        nullable_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
+
+            if val != UNSET_SENTINEL:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
+                    m[k] = val
+
+        return m
+
+
+class TypeDocumentCancelled(str, Enum):
+    DOCUMENT_CANCELLED = "DOCUMENT_CANCELLED"
+
+
+class EnvelopeAuditLogFindData9TypedDict(TypedDict):
+    reason: NotRequired[str]
+
+
+class EnvelopeAuditLogFindData9(BaseModel):
+    reason: Optional[str] = None
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["reason"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+
+            if val != UNSET_SENTINEL:
+                if val is not None or k not in optional_fields:
+                    m[k] = val
+
+        return m
+
+
+class DataDocumentCancelledTypedDict(TypedDict):
+    type: TypeDocumentCancelled
+    data: EnvelopeAuditLogFindData9TypedDict
+    id: str
+    created_at: str
+    envelope_id: str
+    name: NotRequired[Nullable[str]]
+    email: NotRequired[Nullable[str]]
+    user_id: NotRequired[Nullable[float]]
+    user_agent: NotRequired[Nullable[str]]
+    ip_address: NotRequired[Nullable[str]]
+
+
+class DataDocumentCancelled(BaseModel):
+    type: TypeDocumentCancelled
+
+    data: EnvelopeAuditLogFindData9
 
     id: str
 
@@ -3613,17 +4804,17 @@ class EnvelopeAuditLogFindTypeEnum(str, Enum):
     HARD = "HARD"
 
 
-class EnvelopeAuditLogFindData6TypedDict(TypedDict):
+class EnvelopeAuditLogFindData8TypedDict(TypedDict):
     type: EnvelopeAuditLogFindTypeEnum
 
 
-class EnvelopeAuditLogFindData6(BaseModel):
+class EnvelopeAuditLogFindData8(BaseModel):
     type: EnvelopeAuditLogFindTypeEnum
 
 
 class DataDocumentDeletedTypedDict(TypedDict):
     type: TypeDocumentDeleted
-    data: EnvelopeAuditLogFindData6TypedDict
+    data: EnvelopeAuditLogFindData8TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -3637,7 +4828,7 @@ class DataDocumentDeletedTypedDict(TypedDict):
 class DataDocumentDeleted(BaseModel):
     type: TypeDocumentDeleted
 
-    data: EnvelopeAuditLogFindData6
+    data: EnvelopeAuditLogFindData8
 
     id: str
 
@@ -3754,12 +4945,12 @@ Source = Annotated[
 ]
 
 
-class EnvelopeAuditLogFindData5TypedDict(TypedDict):
+class EnvelopeAuditLogFindData7TypedDict(TypedDict):
     title: str
     source: NotRequired[SourceTypedDict]
 
 
-class EnvelopeAuditLogFindData5(BaseModel):
+class EnvelopeAuditLogFindData7(BaseModel):
     title: str
 
     source: Optional[Source] = None
@@ -3783,7 +4974,7 @@ class EnvelopeAuditLogFindData5(BaseModel):
 
 class DataDocumentCreatedTypedDict(TypedDict):
     type: TypeDocumentCreated
-    data: EnvelopeAuditLogFindData5TypedDict
+    data: EnvelopeAuditLogFindData7TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -3797,7 +4988,7 @@ class DataDocumentCreatedTypedDict(TypedDict):
 class DataDocumentCreated(BaseModel):
     type: TypeDocumentCreated
 
-    data: EnvelopeAuditLogFindData5
+    data: EnvelopeAuditLogFindData7
 
     id: str
 
@@ -3849,17 +5040,17 @@ class TypeDocumentCompleted(str, Enum):
     DOCUMENT_COMPLETED = "DOCUMENT_COMPLETED"
 
 
-class EnvelopeAuditLogFindData4TypedDict(TypedDict):
+class EnvelopeAuditLogFindData6TypedDict(TypedDict):
     transaction_id: str
 
 
-class EnvelopeAuditLogFindData4(BaseModel):
+class EnvelopeAuditLogFindData6(BaseModel):
     transaction_id: Annotated[str, pydantic.Field(alias="transactionId")]
 
 
 class DataDocumentCompletedTypedDict(TypedDict):
     type: TypeDocumentCompleted
-    data: EnvelopeAuditLogFindData4TypedDict
+    data: EnvelopeAuditLogFindData6TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -3873,7 +5064,7 @@ class DataDocumentCompletedTypedDict(TypedDict):
 class DataDocumentCompleted(BaseModel):
     type: TypeDocumentCompleted
 
-    data: EnvelopeAuditLogFindData4
+    data: EnvelopeAuditLogFindData6
 
     id: str
 
@@ -3932,9 +5123,10 @@ class EmailType(str, Enum):
     ASSISTING_REQUEST = "ASSISTING_REQUEST"
     CC = "CC"
     DOCUMENT_COMPLETED = "DOCUMENT_COMPLETED"
+    REMINDER = "REMINDER"
 
 
-class EnvelopeAuditLogFindData3TypedDict(TypedDict):
+class EnvelopeAuditLogFindData5TypedDict(TypedDict):
     recipient_email: str
     recipient_name: str
     recipient_id: float
@@ -3943,7 +5135,7 @@ class EnvelopeAuditLogFindData3TypedDict(TypedDict):
     is_resending: bool
 
 
-class EnvelopeAuditLogFindData3(BaseModel):
+class EnvelopeAuditLogFindData5(BaseModel):
     recipient_email: Annotated[str, pydantic.Field(alias="recipientEmail")]
 
     recipient_name: Annotated[str, pydantic.Field(alias="recipientName")]
@@ -3959,7 +5151,7 @@ class EnvelopeAuditLogFindData3(BaseModel):
 
 class DataEmailSentTypedDict(TypedDict):
     type: TypeEmailSent
-    data: EnvelopeAuditLogFindData3TypedDict
+    data: EnvelopeAuditLogFindData5TypedDict
     id: str
     created_at: str
     envelope_id: str
@@ -3972,6 +5164,178 @@ class DataEmailSentTypedDict(TypedDict):
 
 class DataEmailSent(BaseModel):
     type: TypeEmailSent
+
+    data: EnvelopeAuditLogFindData5
+
+    id: str
+
+    created_at: Annotated[str, pydantic.Field(alias="createdAt")]
+
+    envelope_id: Annotated[str, pydantic.Field(alias="envelopeId")]
+
+    name: OptionalNullable[str] = UNSET
+
+    email: OptionalNullable[str] = UNSET
+
+    user_id: Annotated[OptionalNullable[float], pydantic.Field(alias="userId")] = UNSET
+
+    user_agent: Annotated[OptionalNullable[str], pydantic.Field(alias="userAgent")] = (
+        UNSET
+    )
+
+    ip_address: Annotated[OptionalNullable[str], pydantic.Field(alias="ipAddress")] = (
+        UNSET
+    )
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        nullable_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
+
+            if val != UNSET_SENTINEL:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
+                    m[k] = val
+
+        return m
+
+
+class TypeEnvelopeItemPdfReplaced(str, Enum):
+    ENVELOPE_ITEM_PDF_REPLACED = "ENVELOPE_ITEM_PDF_REPLACED"
+
+
+class EnvelopeAuditLogFindData4TypedDict(TypedDict):
+    envelope_item_id: str
+    envelope_item_title: str
+
+
+class EnvelopeAuditLogFindData4(BaseModel):
+    envelope_item_id: Annotated[str, pydantic.Field(alias="envelopeItemId")]
+
+    envelope_item_title: Annotated[str, pydantic.Field(alias="envelopeItemTitle")]
+
+
+class DataEnvelopeItemPdfReplacedTypedDict(TypedDict):
+    type: TypeEnvelopeItemPdfReplaced
+    data: EnvelopeAuditLogFindData4TypedDict
+    id: str
+    created_at: str
+    envelope_id: str
+    name: NotRequired[Nullable[str]]
+    email: NotRequired[Nullable[str]]
+    user_id: NotRequired[Nullable[float]]
+    user_agent: NotRequired[Nullable[str]]
+    ip_address: NotRequired[Nullable[str]]
+
+
+class DataEnvelopeItemPdfReplaced(BaseModel):
+    type: TypeEnvelopeItemPdfReplaced
+
+    data: EnvelopeAuditLogFindData4
+
+    id: str
+
+    created_at: Annotated[str, pydantic.Field(alias="createdAt")]
+
+    envelope_id: Annotated[str, pydantic.Field(alias="envelopeId")]
+
+    name: OptionalNullable[str] = UNSET
+
+    email: OptionalNullable[str] = UNSET
+
+    user_id: Annotated[OptionalNullable[float], pydantic.Field(alias="userId")] = UNSET
+
+    user_agent: Annotated[OptionalNullable[str], pydantic.Field(alias="userAgent")] = (
+        UNSET
+    )
+
+    ip_address: Annotated[OptionalNullable[str], pydantic.Field(alias="ipAddress")] = (
+        UNSET
+    )
+
+    @model_serializer(mode="wrap")
+    def serialize_model(self, handler):
+        optional_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        nullable_fields = set(["name", "email", "userId", "userAgent", "ipAddress"])
+        serialized = handler(self)
+        m = {}
+
+        for n, f in type(self).model_fields.items():
+            k = f.alias or n
+            val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
+
+            if val != UNSET_SENTINEL:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
+                    m[k] = val
+
+        return m
+
+
+class TypeEnvelopeItemUpdated(str, Enum):
+    ENVELOPE_ITEM_UPDATED = "ENVELOPE_ITEM_UPDATED"
+
+
+class Change1TypedDict(TypedDict):
+    field: str
+    from_: str
+    to: str
+
+
+class Change1(BaseModel):
+    field: str
+
+    from_: Annotated[str, pydantic.Field(alias="from")]
+
+    to: str
+
+
+class EnvelopeAuditLogFindData3TypedDict(TypedDict):
+    envelope_item_id: str
+    changes: List[Change1TypedDict]
+
+
+class EnvelopeAuditLogFindData3(BaseModel):
+    envelope_item_id: Annotated[str, pydantic.Field(alias="envelopeItemId")]
+
+    changes: List[Change1]
+
+
+class DataEnvelopeItemUpdatedTypedDict(TypedDict):
+    type: TypeEnvelopeItemUpdated
+    data: EnvelopeAuditLogFindData3TypedDict
+    id: str
+    created_at: str
+    envelope_id: str
+    name: NotRequired[Nullable[str]]
+    email: NotRequired[Nullable[str]]
+    user_id: NotRequired[Nullable[float]]
+    user_agent: NotRequired[Nullable[str]]
+    ip_address: NotRequired[Nullable[str]]
+
+
+class DataEnvelopeItemUpdated(BaseModel):
+    type: TypeEnvelopeItemUpdated
 
     data: EnvelopeAuditLogFindData3
 
@@ -4184,10 +5548,13 @@ EnvelopeAuditLogFindDataUnionTypedDict = TypeAliasType(
     Union[
         DataEnvelopeItemCreatedTypedDict,
         DataEnvelopeItemDeletedTypedDict,
+        DataEnvelopeItemUpdatedTypedDict,
+        DataEnvelopeItemPdfReplacedTypedDict,
         DataEmailSentTypedDict,
         DataDocumentCompletedTypedDict,
         DataDocumentCreatedTypedDict,
         DataDocumentDeletedTypedDict,
+        DataDocumentCancelledTypedDict,
         DataDocumentMovedToTeamTypedDict,
         DataDocumentDelegatedOwnerCreatedTypedDict,
         DataDocumentFieldsAutoInsertedTypedDict,
@@ -4208,12 +5575,21 @@ EnvelopeAuditLogFindDataUnionTypedDict = TypeAliasType(
         DataDocumentSentTypedDict,
         DataDocumentTitleUpdatedTypedDict,
         DataDocumentExternalIDUpdatedTypedDict,
+        DataContentCreatedTypedDict,
+        DataContentDeletedTypedDict,
+        DataContentUpdatedTypedDict,
         DataFieldCreatedTypedDict,
         DataFieldDeletedTypedDict,
         DataFieldUpdatedTypedDict,
         DataRecipientCreatedTypedDict,
         DataRecipientUpdatedTypedDict,
         DataRecipientDeletedTypedDict,
+        DataDocumentRecipientExpiredTypedDict,
+        DataDocumentRecipientCscAuthenticatedTypedDict,
+        DataDocumentRecipientCscAuthenticationFailedTypedDict,
+        DataDocumentRecipientCscSignRequestedTypedDict,
+        DataDocumentRecipientCscAuthorizedTypedDict,
+        DataDocumentRecipientCscSignedTypedDict,
     ],
 )
 
@@ -4222,10 +5598,13 @@ EnvelopeAuditLogFindDataUnion = Annotated[
     Union[
         Annotated[DataEnvelopeItemCreated, Tag("ENVELOPE_ITEM_CREATED")],
         Annotated[DataEnvelopeItemDeleted, Tag("ENVELOPE_ITEM_DELETED")],
+        Annotated[DataEnvelopeItemUpdated, Tag("ENVELOPE_ITEM_UPDATED")],
+        Annotated[DataEnvelopeItemPdfReplaced, Tag("ENVELOPE_ITEM_PDF_REPLACED")],
         Annotated[DataEmailSent, Tag("EMAIL_SENT")],
         Annotated[DataDocumentCompleted, Tag("DOCUMENT_COMPLETED")],
         Annotated[DataDocumentCreated, Tag("DOCUMENT_CREATED")],
         Annotated[DataDocumentDeleted, Tag("DOCUMENT_DELETED")],
+        Annotated[DataDocumentCancelled, Tag("DOCUMENT_CANCELLED")],
         Annotated[DataDocumentMovedToTeam, Tag("DOCUMENT_MOVED_TO_TEAM")],
         Annotated[
             DataDocumentDelegatedOwnerCreated, Tag("DOCUMENT_DELEGATED_OWNER_CREATED")
@@ -4262,12 +5641,32 @@ EnvelopeAuditLogFindDataUnion = Annotated[
         Annotated[DataDocumentSent, Tag("DOCUMENT_SENT")],
         Annotated[DataDocumentTitleUpdated, Tag("DOCUMENT_TITLE_UPDATED")],
         Annotated[DataDocumentExternalIDUpdated, Tag("DOCUMENT_EXTERNAL_ID_UPDATED")],
+        Annotated[DataContentCreated, Tag("CONTENT_CREATED")],
+        Annotated[DataContentDeleted, Tag("CONTENT_DELETED")],
+        Annotated[DataContentUpdated, Tag("CONTENT_UPDATED")],
         Annotated[DataFieldCreated, Tag("FIELD_CREATED")],
         Annotated[DataFieldDeleted, Tag("FIELD_DELETED")],
         Annotated[DataFieldUpdated, Tag("FIELD_UPDATED")],
         Annotated[DataRecipientCreated, Tag("RECIPIENT_CREATED")],
         Annotated[DataRecipientUpdated, Tag("RECIPIENT_UPDATED")],
         Annotated[DataRecipientDeleted, Tag("RECIPIENT_DELETED")],
+        Annotated[DataDocumentRecipientExpired, Tag("DOCUMENT_RECIPIENT_EXPIRED")],
+        Annotated[
+            DataDocumentRecipientCscAuthenticated,
+            Tag("DOCUMENT_RECIPIENT_CSC_AUTHENTICATED"),
+        ],
+        Annotated[
+            DataDocumentRecipientCscAuthenticationFailed,
+            Tag("DOCUMENT_RECIPIENT_CSC_AUTHENTICATION_FAILED"),
+        ],
+        Annotated[
+            DataDocumentRecipientCscSignRequested,
+            Tag("DOCUMENT_RECIPIENT_CSC_SIGN_REQUESTED"),
+        ],
+        Annotated[
+            DataDocumentRecipientCscAuthorized, Tag("DOCUMENT_RECIPIENT_CSC_AUTHORIZED")
+        ],
+        Annotated[DataDocumentRecipientCscSigned, Tag("DOCUMENT_RECIPIENT_CSC_SIGNED")],
     ],
     Discriminator(lambda m: get_discriminator(m, "type", "type")),
 ]
