@@ -3,7 +3,13 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
 from documenso_sdk.models import DocumensoError
-from documenso_sdk.types import BaseModel, Nullable, UNSET_SENTINEL
+from documenso_sdk.types import (
+    BaseModel,
+    Nullable,
+    OptionalNullable,
+    UNSET,
+    UNSET_SENTINEL,
+)
 from documenso_sdk.utils import FieldMetadata, MultipartFormMetadata, get_discriminator
 from enum import Enum
 import httpx
@@ -32,7 +38,7 @@ class EnvelopeUsePayloadRecipientTypedDict(TypedDict):
     id: float
     email: EnvelopeUseEmailUnionTypedDict
     name: NotRequired[str]
-    signing_order: NotRequired[float]
+    signing_order: NotRequired[int]
 
 
 class EnvelopeUsePayloadRecipient(BaseModel):
@@ -42,9 +48,7 @@ class EnvelopeUsePayloadRecipient(BaseModel):
 
     name: Optional[str] = None
 
-    signing_order: Annotated[Optional[float], pydantic.Field(alias="signingOrder")] = (
-        None
-    )
+    signing_order: Annotated[Optional[int], pydantic.Field(alias="signingOrder")] = None
 
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
@@ -337,12 +341,15 @@ class EnvelopeUseDateFormat(str, Enum):
     YYYY_M_MDD_HH_MM_A = "yyyy-MM-dd hh:mm a"
     YYYY_M_MDD = "yyyy-MM-dd"
     DD_MM_SLASH_YYYY = "dd/MM/yyyy"
+    DD_MM_DASH_YYYY = "dd-MM-yyyy"
     MM_DD_SLASH_YYYY = "MM/dd/yyyy"
     YY_M_MDD = "yy-MM-dd"
     MMMM_DD_COMMA_YYYY = "MMMM dd, yyyy"
     EEEE_MMMM_DD_COMMA_YYYY = "EEEE, MMMM dd, yyyy"
     DD_MM_SLASH_YYYY_HH_MM_A = "dd/MM/yyyy hh:mm a"
     DD_MM_SLASH_YYYY_H_HMM = "dd/MM/yyyy HH:mm"
+    DD_MM_DASH_YYYY_HH_MM_A = "dd-MM-yyyy hh:mm a"
+    DD_MM_DASH_YYYY_H_HMM = "dd-MM-yyyy HH:mm"
     MM_DD_SLASH_YYYY_HH_MM_A = "MM/dd/yyyy hh:mm a"
     MM_DD_SLASH_YYYY_H_HMM = "MM/dd/yyyy HH:mm"
     DD_DOT_MM_DOT_YYYY = "dd.MM.yyyy"
@@ -371,6 +378,8 @@ class EnvelopeUseEmailSettingsTypedDict(TypedDict):
     document_completed: NotRequired[bool]
     document_deleted: NotRequired[bool]
     owner_document_completed: NotRequired[bool]
+    owner_recipient_expired: NotRequired[bool]
+    owner_document_created: NotRequired[bool]
 
 
 class EnvelopeUseEmailSettings(BaseModel):
@@ -402,6 +411,14 @@ class EnvelopeUseEmailSettings(BaseModel):
         Optional[bool], pydantic.Field(alias="ownerDocumentCompleted")
     ] = True
 
+    owner_recipient_expired: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerRecipientExpired")
+    ] = True
+
+    owner_document_created: Annotated[
+        Optional[bool], pydantic.Field(alias="ownerDocumentCreated")
+    ] = True
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
@@ -413,6 +430,8 @@ class EnvelopeUseEmailSettings(BaseModel):
                 "documentCompleted",
                 "documentDeleted",
                 "ownerDocumentCompleted",
+                "ownerRecipientExpired",
+                "ownerDocumentCreated",
             ]
         )
         serialized = handler(self)
@@ -443,6 +462,47 @@ class EnvelopeUseLanguage(str, Enum):
     ZH = "zh"
 
 
+class EnvelopeUseEnvelopeExpirationPeriod2TypedDict(TypedDict):
+    disabled: bool
+
+
+class EnvelopeUseEnvelopeExpirationPeriod2(BaseModel):
+    disabled: bool
+
+
+class EnvelopeUseUnit(str, Enum):
+    DAY = "day"
+    WEEK = "week"
+    MONTH = "month"
+    YEAR = "year"
+
+
+class EnvelopeUseEnvelopeExpirationPeriod1TypedDict(TypedDict):
+    unit: EnvelopeUseUnit
+    amount: int
+
+
+class EnvelopeUseEnvelopeExpirationPeriod1(BaseModel):
+    unit: EnvelopeUseUnit
+
+    amount: int
+
+
+EnvelopeUseEnvelopeExpirationPeriodUnionTypedDict = TypeAliasType(
+    "EnvelopeUseEnvelopeExpirationPeriodUnionTypedDict",
+    Union[
+        EnvelopeUseEnvelopeExpirationPeriod2TypedDict,
+        EnvelopeUseEnvelopeExpirationPeriod1TypedDict,
+    ],
+)
+
+
+EnvelopeUseEnvelopeExpirationPeriodUnion = TypeAliasType(
+    "EnvelopeUseEnvelopeExpirationPeriodUnion",
+    Union[EnvelopeUseEnvelopeExpirationPeriod2, EnvelopeUseEnvelopeExpirationPeriod1],
+)
+
+
 class EnvelopeUseOverrideTypedDict(TypedDict):
     title: NotRequired[str]
     subject: NotRequired[str]
@@ -457,6 +517,9 @@ class EnvelopeUseOverrideTypedDict(TypedDict):
     upload_signature_enabled: NotRequired[bool]
     draw_signature_enabled: NotRequired[bool]
     allow_dictate_next_signer: NotRequired[bool]
+    envelope_expiration_period: NotRequired[
+        Nullable[EnvelopeUseEnvelopeExpirationPeriodUnionTypedDict]
+    ]
 
 
 class EnvelopeUseOverride(BaseModel):
@@ -501,6 +564,11 @@ class EnvelopeUseOverride(BaseModel):
         Optional[bool], pydantic.Field(alias="allowDictateNextSigner")
     ] = None
 
+    envelope_expiration_period: Annotated[
+        OptionalNullable[EnvelopeUseEnvelopeExpirationPeriodUnion],
+        pydantic.Field(alias="envelopeExpirationPeriod"),
+    ] = UNSET
+
     @model_serializer(mode="wrap")
     def serialize_model(self, handler):
         optional_fields = set(
@@ -518,17 +586,27 @@ class EnvelopeUseOverride(BaseModel):
                 "uploadSignatureEnabled",
                 "drawSignatureEnabled",
                 "allowDictateNextSigner",
+                "envelopeExpirationPeriod",
             ]
         )
+        nullable_fields = set(["envelopeExpirationPeriod"])
         serialized = handler(self)
         m = {}
 
         for n, f in type(self).model_fields.items():
             k = f.alias or n
             val = serialized.get(k)
+            is_nullable_and_explicitly_set = (
+                k in nullable_fields
+                and (self.__pydantic_fields_set__.intersection({n}))  # pylint: disable=no-member
+            )
 
             if val != UNSET_SENTINEL:
-                if val is not None or k not in optional_fields:
+                if (
+                    val is not None
+                    or k not in optional_fields
+                    or is_nullable_and_explicitly_set
+                ):
                     m[k] = val
 
         return m
@@ -581,6 +659,7 @@ class EnvelopeUsePayloadTypedDict(TypedDict):
     external_id: NotRequired[str]
     recipients: NotRequired[List[EnvelopeUsePayloadRecipientTypedDict]]
     distribute_document: NotRequired[bool]
+    include_contents: NotRequired[bool]
     custom_document_data: NotRequired[List[EnvelopeUseCustomDocumentDatumTypedDict]]
     folder_id: NotRequired[str]
     prefill_fields: NotRequired[List[EnvelopeUsePrefillFieldUnionTypedDict]]
@@ -599,6 +678,10 @@ class EnvelopeUsePayload(BaseModel):
     distribute_document: Annotated[
         Optional[bool], pydantic.Field(alias="distributeDocument")
     ] = None
+
+    include_contents: Annotated[
+        Optional[bool], pydantic.Field(alias="includeContents")
+    ] = True
 
     custom_document_data: Annotated[
         Optional[List[EnvelopeUseCustomDocumentDatum]],
@@ -627,6 +710,7 @@ class EnvelopeUsePayload(BaseModel):
                 "externalId",
                 "recipients",
                 "distributeDocument",
+                "includeContents",
                 "customDocumentData",
                 "folderId",
                 "prefillFields",

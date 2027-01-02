@@ -151,6 +151,7 @@ class TemplateDuplicateTemplateBadRequestError(DocumensoError):
 class TemplateDuplicateTemplateType(str, Enum):
     PUBLIC = "PUBLIC"
     PRIVATE = "PRIVATE"
+    ORGANISATION = "ORGANISATION"
 
 
 class TemplateDuplicateTemplateVisibility(str, Enum):
@@ -162,6 +163,7 @@ class TemplateDuplicateTemplateVisibility(str, Enum):
 class TemplateDuplicateTemplateGlobalAccessAuth(str, Enum):
     ACCOUNT = "ACCOUNT"
     TWO_FACTOR_AUTH = "TWO_FACTOR_AUTH"
+    EXTERNAL_TWO_FACTOR_AUTH = "EXTERNAL_TWO_FACTOR_AUTH"
 
 
 class TemplateDuplicateTemplateGlobalActionAuth(str, Enum):

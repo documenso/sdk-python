@@ -9,9 +9,9 @@
 value: str = /* values here */
 ```
 
-### `float`
+### `int`
 
 ```python
-value: float = /* values here */
+value: int = /* values here */
 ```
 

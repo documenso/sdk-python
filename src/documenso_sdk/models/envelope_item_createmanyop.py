@@ -227,6 +227,7 @@ class EnvelopeItemCreateManyDataTypedDict(TypedDict):
     title: str
     envelope_id: str
     order: float
+    document_data_id: str
 
 
 class EnvelopeItemCreateManyData(BaseModel):
@@ -237,6 +238,8 @@ class EnvelopeItemCreateManyData(BaseModel):
     envelope_id: Annotated[str, pydantic.Field(alias="envelopeId")]
 
     order: float
+
+    document_data_id: Annotated[str, pydantic.Field(alias="documentDataId")]
 
 
 class EnvelopeItemCreateManyResponseTypedDict(TypedDict):
